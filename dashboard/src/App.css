@@ -117,3 +117,73 @@ main {
   color: #666;
   font-size: 0.8rem;
 }
+
+.availability-manager {
+  margin-bottom: 1.5rem;
+}
+
+.availability-widget {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+}
+
+.availability-widget h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.availability-add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.availability-add-form input {
+  font: inherit;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.availability-add-form button {
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 6px;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+
+.availability-slot-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.availability-slot-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.availability-slot-list button {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #c0392b;
+  border-radius: 6px;
+  background: #fff;
+  color: #c0392b;
+  cursor: pointer;
+}
+
+.slot-booked {
+  color: #666;
+  font-size: 0.8rem;
+}

@@ -3,7 +3,9 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import { AuthForm } from './components/AuthForm'
 import { WidgetsList } from './components/WidgetsList'
+import { AvailabilityManager } from './components/AvailabilityManager'
 import { LeadsList } from './components/LeadsList'
+import { AppointmentsList } from './components/AppointmentsList'
 import './App.css'
 
 function App() {
@@ -39,8 +41,11 @@ function App() {
       </header>
       <main>
         <WidgetsList />
+        <AvailabilityManager />
         <h1>Lead'ler</h1>
         <LeadsList />
+        <h1>Randevular</h1>
+        <AppointmentsList />
       </main>
     </div>
   )

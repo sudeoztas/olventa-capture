@@ -1,11 +1,11 @@
 # Lead Collector
 
-M1–M3 tamamlandı: schema + RLS, dashboard/widget uçları, ve sitelere gömülebilen embed snippet'i.
+M1–M4 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömülebilen embed snippet'i, ve randevu alma akışı.
 
 ## Yapı
 
-- `/widget` — React (Vite) embeddable form widget. Formu dolduran ziyaretçi verisi doğrudan Supabase'e (`leads`, `appointments`) publishable key ile yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
-- `/dashboard` — React (Vite) işletme sahibi paneli. Supabase Auth (email/password) ile giriş yapar, kendi `business_id`'sine ait verileri görür.
+- `/widget` — React (Vite) embeddable form widget. Ziyaretçi ya bir mesaj bırakır ya da işletmenin tanımladığı uygun bir saatten randevu alır; her ikisi de Supabase'e (`leads`, `appointments`) publishable key ile doğrudan yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
+- `/dashboard` — React (Vite) işletme sahibi paneli. Supabase Auth (email/password) ile giriş yapar, kendi `business_id`'sine ait lead'leri, randevuları görür ve widget'ı için randevu uygunluk saatleri tanımlar.
 - `/embed` — Sitelere gömülecek vanilla JS snippet (`embed.js`) ve iki örnek sayfa (`example.html`, `test-site.html`). Widget'ı iframe olarak sayfaya enjekte eder, widget'tan gelen `postMessage` ile iframe yüksekliğini içeriğe göre otomatik ayarlar.
 - `/ml` — İleride eklenecek Python tabanlı skorlama/servis kodları için ayrılmış, şu an boş.
 - `/supabase` — Supabase CLI migration dosyaları (schema + RLS).
@@ -28,6 +28,22 @@ supabase db push
 ```
 
 CLI yoksa `supabase/migrations/*.sql` dosyalarını sırasıyla Supabase Dashboard → SQL Editor'de çalıştırabilirsin.
+
+M4 için eklenen tek migration: `supabase/migrations/20260812120000_availability_and_booking.sql`
+(`availability_slots` tablosu, `appointments.availability_slot_id` kolonu, RLS, ve slot'u atomik
+olarak kilitleyip lead+appointment oluşturan `book_slot()` fonksiyonu).
+
+## Randevu akışı (M4)
+
+- Dashboard → **Randevu Uygunluğu**: her widget için tarih/saat seçip "Uygunluk ekle" ile tekil
+  bir randevu slotu yayınlarsın (haftalık tekrar eden program değil — her slot ayrı bir satır).
+  Dolu slotlar "dolu" olarak işaretlenir, silinemez; boş slotlar silinebilir.
+- Widget, o widget'a ait gelecekteki boş slotları görürse formun üstünde "Mesaj gönder" /
+  "Randevu al" seçeneği çıkar; hiç boş slot yoksa (M1–M3'teki gibi) sadece mesaj formu görünür.
+- Randevu, `book_slot()` Postgres fonksiyonu üzerinden atomik olarak alınır (slot satırını kilitleyip
+  aynı anda ikinci bir ziyaretçinin aynı saati almasını engeller), lead ve appointment kaydı bu
+  fonksiyon içinde birlikte oluşturulur, ve widget'ta "Randevunuz alındı: …" onay mesajı gösterilir.
+- Dashboard → **Randevular** bölümünde gelen randevular (saat, isim, iletişim, durum) listelenir.
 
 ## Ortam değişkenleri
 

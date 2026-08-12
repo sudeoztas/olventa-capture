@@ -1,12 +1,42 @@
-.lead-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.lead-form-wrapper {
   max-width: 360px;
   margin: 0 auto;
   padding: 1rem;
   font-family: system-ui, sans-serif;
   text-align: left;
+}
+
+.lead-form-wrapper h2 {
+  margin: 0 0 0.75rem;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mode-switch button {
+  flex: 1;
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mode-switch button.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .lead-form label {
@@ -17,7 +47,8 @@
 }
 
 .lead-form input,
-.lead-form textarea {
+.lead-form textarea,
+.lead-form select {
   font: inherit;
   padding: 0.5rem;
   border: 1px solid #ccc;
