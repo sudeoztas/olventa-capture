@@ -29,9 +29,16 @@ supabase db push
 
 CLI yoksa `supabase/migrations/*.sql` dosyalarını sırasıyla Supabase Dashboard → SQL Editor'de çalıştırabilirsin.
 
-M4 için eklenen tek migration: `supabase/migrations/20260812120000_availability_and_booking.sql`
-(`availability_slots` tablosu, `appointments.availability_slot_id` kolonu, RLS, ve slot'u atomik
-olarak kilitleyip lead+appointment oluşturan `book_slot()` fonksiyonu).
+M4 için eklenen migration'lar:
+
+- `supabase/migrations/20260812120000_availability_and_booking.sql` — `availability_slots`
+  tablosu, `appointments.availability_slot_id` kolonu, RLS, ve slot'u atomik olarak kilitleyip
+  lead+appointment oluşturan `book_slot()` fonksiyonu.
+- `supabase/migrations/20260812130000_fix_availability_slots_access.sql` — ilk migration'ı
+  uyguladıktan sonra dashboard'da `availability_slots` isteklerinde 404/403 görüldüyse (PostgREST
+  şema cache'i gecikmesi ya da script'in bir yerde hata verip tamamının rollback olması ihtimaline
+  karşı) her adımı tekrar çalıştırılabilir hale getirip sonunda `NOTIFY pgrst, 'reload schema'`
+  ile PostgREST'i anında yeniletir. Sırayla ikisini de çalıştır.
 
 ## Randevu akışı (M4)
 
