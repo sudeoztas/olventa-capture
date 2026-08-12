@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import { AuthForm } from './components/AuthForm'
+import { WidgetsList } from './components/WidgetsList'
 import { LeadsList } from './components/LeadsList'
 import './App.css'
 
@@ -37,6 +38,7 @@ function App() {
         <button onClick={() => supabase.auth.signOut()}>Çıkış yap</button>
       </header>
       <main>
+        <WidgetsList />
         <h1>Lead'ler</h1>
         <LeadsList />
       </main>
