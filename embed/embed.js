@@ -19,11 +19,13 @@
 
     var iframe = document.createElement('iframe');
     iframe.src = baseUrl.replace(/\/$/, '') + '/?widgetId=' + encodeURIComponent(widgetId);
+    iframe.style.display = 'block';
     iframe.style.border = 'none';
     iframe.style.width = '100%';
-    iframe.style.minHeight = '420px';
+    iframe.style.height = '420px';
     iframe.setAttribute('title', 'Lead Collector form');
     iframe.setAttribute('loading', 'lazy');
+    iframe.setAttribute('scrolling', 'no');
 
     container.appendChild(iframe);
     currentScript.parentNode.insertBefore(container, currentScript.nextSibling);

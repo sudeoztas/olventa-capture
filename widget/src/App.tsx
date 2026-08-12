@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabaseClient'
+import { reportSize } from './lib/embedResize'
 import './App.css'
 
 type WidgetConfig = {
@@ -51,6 +52,18 @@ function App() {
         }
         setWidget(data as Widget)
       })
+  }, [widgetId])
+
+  // Report content height whenever it changes (state transitions between
+  // form/error/success all resize the page) so the embedding iframe can
+  // track it, and once more on mount to size the initial embed.
+  useEffect(() => {
+    if (!widgetId) return
+
+    const observer = new ResizeObserver(() => reportSize(widgetId))
+    observer.observe(document.body)
+
+    return () => observer.disconnect()
   }, [widgetId])
 
   async function handleSubmit(e: React.FormEvent) {

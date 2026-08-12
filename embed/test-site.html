@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anka Kuaför Salonu</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #222;
+      background: #fafaf8;
+    }
+    header {
+      background: #1c1a24;
+      color: #fff;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header .brand {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    header nav a {
+      color: #cfcbe0;
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .hero {
+      padding: 4rem 1.5rem;
+      text-align: center;
+      background: linear-gradient(180deg, #efe8ff, #fafaf8);
+    }
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: 2.25rem;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 32rem;
+      color: #555;
+    }
+    section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+    .services {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .services .card {
+      background: #fff;
+      border: 1px solid #e5e4e7;
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .services .card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+    }
+    .services .card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .contact {
+      background: #fff;
+      border-top: 1px solid #e5e4e7;
+    }
+    .contact h2 {
+      text-align: center;
+      margin: 0 0 0.25rem;
+    }
+    .contact .subtitle {
+      text-align: center;
+      color: #666;
+      margin: 0 0 2rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Anka Kuaför Salonu</div>
+    <nav>
+      <a href="#hizmetler">Hizmetler</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Şehrin en iyi kuaförü sizi bekliyor</h1>
+    <p>Saç kesimi, boya ve bakım hizmetlerinde 15 yıllık deneyim. Randevu almak için aşağıdaki formu doldurun, sizi arayalım.</p>
+  </div>
+
+  <section id="hizmetler">
+    <div class="services">
+      <div class="card">
+        <h3>Saç Kesimi</h3>
+        <p>Kadın ve erkek saç kesimi, danışmanlık dahil.</p>
+      </div>
+      <div class="card">
+        <h3>Boya &amp; Röfle</h3>
+        <p>Bitkisel ve kimyasal boya seçenekleri.</p>
+      </div>
+      <div class="card">
+        <h3>Bakım</h3>
+        <p>Keratin, protez saç ve saç bakım uygulamaları.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="iletisim" class="contact">
+    <h2>Bize Ulaşın</h2>
+    <p class="subtitle">Bu form, sitemize gömülü Lead Collector widget'ıdır.</p>
+
+    <!--
+      This is the whole integration: one <script> tag with the widget id
+      and the URL where the widget app is running. embed.js finds this
+      tag via document.currentScript, injects an iframe right after it,
+      and resizes that iframe as the widget's content changes.
+    -->
+    <script
+      src="./embed.js"
+      data-widget-id="55555555-5555-5555-5555-555555555555"
+      data-base-url="http://localhost:5174"
+    ></script>
+  </section>
+
+  <footer>&copy; 2026 Anka Kuaför Salonu — test-site.html, /embed entegrasyonunu göstermek için.</footer>
+</body>
+</html>

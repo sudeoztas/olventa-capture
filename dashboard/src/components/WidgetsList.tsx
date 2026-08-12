@@ -6,7 +6,7 @@ type Widget = {
   businesses: { name: string } | null
 }
 
-const WIDGET_APP_URL = import.meta.env.VITE_WIDGET_APP_URL ?? 'http://localhost:5173'
+const WIDGET_APP_URL = import.meta.env.VITE_WIDGET_APP_URL ?? 'http://localhost:5174'
 
 export function WidgetsList() {
   const [widgets, setWidgets] = useState<Widget[] | null>(null)

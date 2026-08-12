@@ -1,14 +1,22 @@
 # Lead Collector
 
-M1 milestone scaffold.
+M1–M3 tamamlandı: schema + RLS, dashboard/widget uçları, ve sitelere gömülebilen embed snippet'i.
 
 ## Yapı
 
-- `/widget` — React (Vite) embeddable form widget. Formu dolduran ziyaretçi verisi doğrudan Supabase'e (`leads`, `appointments`) publishable key ile yazılır.
+- `/widget` — React (Vite) embeddable form widget. Formu dolduran ziyaretçi verisi doğrudan Supabase'e (`leads`, `appointments`) publishable key ile yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
 - `/dashboard` — React (Vite) işletme sahibi paneli. Supabase Auth (email/password) ile giriş yapar, kendi `business_id`'sine ait verileri görür.
-- `/embed` — Sitelere gömülecek vanilla JS snippet. Widget'ı iframe olarak sayfaya enjekte eder.
+- `/embed` — Sitelere gömülecek vanilla JS snippet (`embed.js`) ve iki örnek sayfa (`example.html`, `test-site.html`). Widget'ı iframe olarak sayfaya enjekte eder, widget'tan gelen `postMessage` ile iframe yüksekliğini içeriğe göre otomatik ayarlar.
 - `/ml` — İleride eklenecek Python tabanlı skorlama/servis kodları için ayrılmış, şu an boş.
 - `/supabase` — Supabase CLI migration dosyaları (schema + RLS).
+
+## Embed'i test etme
+
+```bash
+cd widget && npm install && npm run dev   # http://localhost:5174
+```
+
+Ayrı bir terminalde `/embed/test-site.html`'i bir dosya sunucusundan aç (ör. `npx serve embed` veya doğrudan `file://` ile aç). Sayfa, sıradan bir kuaför salonu web sitesi gibi görünür ve `embed.js` ile gömülü widget'ı "İletişim" bölümünde gösterir. Form içeriği (hata/başarı durumları dahil) değiştikçe iframe boyu otomatik ayarlanır.
 
 ## Supabase migration'larını uygulama
 
