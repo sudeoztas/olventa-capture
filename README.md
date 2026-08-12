@@ -1,6 +1,7 @@
 # Lead Collector
 
-M1–M4 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömülebilen embed snippet'i, ve randevu alma akışı.
+M1–M5 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömülebilen embed snippet'i,
+randevu alma akışı, ve sektöre göre self-servis form şablonları.
 
 ## Yapı
 
@@ -47,6 +48,40 @@ M4 için eklenen migration'lar:
   Bu migration mismatch'i tespit edip düzeltiyor ve ne bulduğunu NOTICE ile raporluyor.
 
 Sırayla üçünü de çalıştır.
+
+M5 için eklenen migration: `supabase/migrations/20260812150000_sector_templates.sql`
+- `leads.data jsonb` kolonu (isim/iletişim/mesaj dışındaki, şablona özel alan değerleri buraya gider).
+- İki gerçek sektör şablonu (`sector_templates`): "Hukuk — Yeni Müvekkil Görüşmesi" (Dava Türü
+  dropdown'lı) ve "Kuaför — Randevu Talebi" (Hangi Hizmet dropdown'lı).
+- Test kurulumu: mevcut `55555555…` widget'ına Hukuk şablonu atanır; aynı test hesabı
+  (`sudeoztas.test1@gmail.com`) altında Kuaför şablonlu ikinci bir business+widget
+  (`66666666…` / `77777777…`) oluşturulur — ikisi de aynı dashboard girişinde yan yana görünür.
+
+**Önemli:** bu migration'ı uygulamadan widget'ın mesaj formunu (herhangi bir widget'ta) test etme —
+kod artık `leads` tablosuna `data` kolonuyla birlikte yazıyor, o kolon migration uygulanana kadar
+yok, submit denemesi "Could not find the 'data' column" hatasıyla başarısız olur. Randevu alma
+akışı (M4) bundan etkilenmez, o hâlâ eski sabit alanları kullanıyor (aşağıya bak).
+
+⚠️ Bu migration'ı hazırlarken, `widgets` tablosuna salt-okunur (anon key ile herkese açık) REST
+istekleri attım ve geçici bir test hesabı oluşturmayı denedim (`rls-debug-test-...@gmail.com` —
+e-posta onayı gerektiği için oturum açamadım, zararsız ama kullanılmayan bir satır olarak
+`auth.users`'ta duruyor, isterseniz silebilirsiniz).
+
+## Sektör şablonları (M5)
+
+- Dashboard → **Widget Ayarları**: her widget için bir şablon seçip "Şablonu uygula" ile
+  `widgets.config`'i o şablonun başlığı/gönder butonu metni/alanlarıyla değiştirebilirsin.
+- Şablon uygulandıktan sonra alan listesi düzenlenebilir: bir alanın adını (etiketini) değiştirmek,
+  yeni bir alan eklemek (Metin / Uzun metin / Seçenekli — seçenekli için virgülle ayrılmış liste),
+  ya da bir alanı silmek mümkün; "Değişiklikleri kaydet" ile `widgets.config.fields`'a yazılır.
+- Widget uygulaması artık sabit "Ad Soyad / E-posta / Mesaj" yerine `widgets.config.fields`'a göre
+  formu dinamik kuruyor; hiç şablon uygulanmamışsa aynı 3 alanlık varsayılana düşer (geriye dönük
+  uyumlu). `name`/`contact`/`message` anahtarlı alanlar kendi sabit kolonlarına, diğer her şey
+  (`case_type`, `service`, ...) `leads.data` jsonb'sine yazılır; dashboard'daki Lead'ler tablosunda
+  "Ek bilgi" sütununda görünür.
+- **Kapsam notu:** dinamik alanlar sadece "Mesaj gönder" formuna uygulandı. M4'teki "Randevu al"
+  formu hâlâ sabit Ad Soyad/E-posta/Not alanlarını kullanıyor — `book_slot()` imzasını
+  genişletmek (M4'teki RLS sorunlarından sonra) bu milestone'un kapsamı dışında tutuldu.
 
 ## Randevu akışı (M4)
 

@@ -6,6 +6,7 @@ type Lead = {
   name: string | null
   contact: string | null
   message: string | null
+  data: Record<string, string> | null
   created_at: string
 }
 
@@ -14,6 +15,11 @@ function formatDate(iso: string) {
     dateStyle: 'medium',
     timeStyle: 'short',
   })
+}
+
+function formatExtra(data: Record<string, string> | null) {
+  if (!data || Object.keys(data).length === 0) return '—'
+  return Object.values(data).filter(Boolean).join(', ')
 }
 
 export function LeadsList() {
@@ -25,7 +31,7 @@ export function LeadsList() {
     // user's business — no manual business/widget filtering needed.
     supabase
       .from('leads')
-      .select('id, name, contact, message, created_at')
+      .select('id, name, contact, message, data, created_at')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) {
@@ -55,6 +61,7 @@ export function LeadsList() {
           <th>İsim</th>
           <th>İletişim</th>
           <th>Mesaj</th>
+          <th>Ek bilgi</th>
           <th>Tarih</th>
         </tr>
       </thead>
@@ -64,6 +71,7 @@ export function LeadsList() {
             <td>{lead.name ?? '—'}</td>
             <td>{lead.contact ?? '—'}</td>
             <td>{lead.message ?? '—'}</td>
+            <td>{formatExtra(lead.data)}</td>
             <td>{formatDate(lead.created_at)}</td>
           </tr>
         ))}

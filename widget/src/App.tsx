@@ -3,9 +3,18 @@ import { supabase } from './lib/supabaseClient'
 import { reportSize } from './lib/embedResize'
 import './App.css'
 
+type TemplateField = {
+  key: string
+  label: string
+  type: 'text' | 'textarea' | 'select'
+  required?: boolean
+  options?: string[]
+}
+
 type WidgetConfig = {
   title?: string
   submitLabel?: string
+  fields?: TemplateField[]
 }
 
 type Widget = {
@@ -21,6 +30,13 @@ type Slot = {
 type BookSlotResult = {
   slot_time: string
 }
+
+// Fallback for widgets with no template applied yet (config.fields empty).
+const DEFAULT_FIELDS: TemplateField[] = [
+  { key: 'name', label: 'Ad Soyad', type: 'text', required: true },
+  { key: 'contact', label: 'E-posta / Telefon', type: 'text', required: true },
+  { key: 'message', label: 'Mesaj', type: 'textarea', required: false },
+]
 
 // Falls back to the M1 seed widget (supabase/seed.sql) so the page works
 // standalone without ?widgetId= until M2 adds the real embed flow.
@@ -44,9 +60,15 @@ function App() {
   const [mode, setMode] = useState<'message' | 'appointment'>('message')
   const [selectedSlotId, setSelectedSlotId] = useState('')
 
-  const [name, setName] = useState('')
-  const [contact, setContact] = useState('')
-  const [message, setMessage] = useState('')
+  // Dynamic message-form field values, keyed by field.key (sector
+  // template driven — see widgets.config.fields).
+  const [values, setValues] = useState<Record<string, string>>({})
+
+  // The appointment form's own fields stay fixed for this milestone —
+  // booking goes through book_slot(), whose signature isn't dynamic.
+  const [apptName, setApptName] = useState('')
+  const [apptContact, setApptContact] = useState('')
+  const [apptNote, setApptNote] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -102,6 +124,12 @@ function App() {
     return () => observer.disconnect()
   }, [widgetId])
 
+  const fields = widget?.config?.fields?.length ? widget.config.fields : DEFAULT_FIELDS
+
+  function setFieldValue(key: string, value: string) {
+    setValues((current) => ({ ...current, [key]: value }))
+  }
+
   async function handleMessageSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!widgetId) return
@@ -109,11 +137,17 @@ function App() {
     setSubmitting(true)
     setSubmitError(null)
 
+    // name/contact/message map to their dedicated columns when a field
+    // with that key exists; anything else (case_type, service, ...) is
+    // sector-template-specific and goes into the free-form data column.
+    const { name, contact, message, ...extra } = values
+
     const { error } = await supabase.from('leads').insert({
       widget_id: widgetId,
-      name,
-      contact,
-      message,
+      name: name ?? '',
+      contact: contact ?? '',
+      message: message ?? '',
+      data: extra,
     })
 
     setSubmitting(false)
@@ -135,9 +169,9 @@ function App() {
 
     const { data, error } = await supabase.rpc('book_slot', {
       p_slot_id: selectedSlotId,
-      p_name: name,
-      p_contact: contact,
-      p_message: message || null,
+      p_name: apptName,
+      p_contact: apptContact,
+      p_message: apptNote || null,
     })
 
     setSubmitting(false)
@@ -209,17 +243,17 @@ function App() {
 
           <label>
             Ad Soyad
-            <input value={name} onChange={(e) => setName(e.target.value)} required />
+            <input value={apptName} onChange={(e) => setApptName(e.target.value)} required />
           </label>
 
           <label>
             E-posta / Telefon
-            <input value={contact} onChange={(e) => setContact(e.target.value)} required />
+            <input value={apptContact} onChange={(e) => setApptContact(e.target.value)} required />
           </label>
 
           <label>
             Not (opsiyonel)
-            <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} />
+            <textarea value={apptNote} onChange={(e) => setApptNote(e.target.value)} rows={3} />
           </label>
 
           {submitError && <p className="widget-error">{submitError}</p>}
@@ -230,20 +264,40 @@ function App() {
         </form>
       ) : (
         <form className="lead-form" onSubmit={handleMessageSubmit}>
-          <label>
-            Ad Soyad
-            <input value={name} onChange={(e) => setName(e.target.value)} required />
-          </label>
-
-          <label>
-            E-posta / Telefon
-            <input value={contact} onChange={(e) => setContact(e.target.value)} required />
-          </label>
-
-          <label>
-            Mesaj
-            <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} />
-          </label>
+          {fields.map((field) => (
+            <label key={field.key}>
+              {field.label}
+              {field.type === 'textarea' ? (
+                <textarea
+                  value={values[field.key] ?? ''}
+                  onChange={(e) => setFieldValue(field.key, e.target.value)}
+                  rows={4}
+                  required={field.required}
+                />
+              ) : field.type === 'select' ? (
+                <select
+                  value={values[field.key] ?? ''}
+                  onChange={(e) => setFieldValue(field.key, e.target.value)}
+                  required={field.required}
+                >
+                  <option value="" disabled>
+                    Seçiniz
+                  </option>
+                  {(field.options ?? []).map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  value={values[field.key] ?? ''}
+                  onChange={(e) => setFieldValue(field.key, e.target.value)}
+                  required={field.required}
+                />
+              )}
+            </label>
+          ))}
 
           {submitError && <p className="widget-error">{submitError}</p>}
 
