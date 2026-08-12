@@ -38,7 +38,15 @@ M4 için eklenen migration'lar:
   uyguladıktan sonra dashboard'da `availability_slots` isteklerinde 404/403 görüldüyse (PostgREST
   şema cache'i gecikmesi ya da script'in bir yerde hata verip tamamının rollback olması ihtimaline
   karşı) her adımı tekrar çalıştırılabilir hale getirip sonunda `NOTIFY pgrst, 'reload schema'`
-  ile PostgREST'i anında yeniletir. Sırayla ikisini de çalıştır.
+  ile PostgREST'i anında yeniletir.
+- `supabase/migrations/20260812140000_resync_backfilled_business_owner.sql` — 404/403 çözüldükten
+  sonra INSERT'te "new row violates row-level security policy" (42501) görüldüyse: M2'deki backfill,
+  test işletmesinin `owner_user_id`'sini migration çalıştığı ANDAKİ `auth.users.id`'ye sabitlemişti;
+  o hesap o tarihten sonra silinip yeniden oluşturulduysa `owner_user_id` eski (artık geçersiz) id'de
+  kalmış olabilir — bu da is_widget_owner()'ın gerçek sahip için bile `false` dönmesine yol açar.
+  Bu migration mismatch'i tespit edip düzeltiyor ve ne bulduğunu NOTICE ile raporluyor.
+
+Sırayla üçünü de çalıştır.
 
 ## Randevu akışı (M4)
 
