@@ -25,7 +25,14 @@
     iframe.style.height = '420px';
     iframe.setAttribute('title', 'Lead Collector form');
     iframe.setAttribute('loading', 'lazy');
-    iframe.setAttribute('scrolling', 'no');
+    // Deliberately no scrolling="no" here: the iframe's height is meant
+    // to always match its content via the resize postMessage below, so
+    // scrolling should never normally be needed — but if that handshake
+    // lags (slow paint/network, more likely on mobile than in local
+    // testing) before the visitor interacts, a taller state (e.g.
+    // switching to the appointment step) would render clipped with no
+    // way to reach it. Leaving native scrolling enabled makes that a
+    // scrollable iframe instead of content that silently disappears.
 
     container.appendChild(iframe);
     currentScript.parentNode.insertBefore(container, currentScript.nextSibling);
