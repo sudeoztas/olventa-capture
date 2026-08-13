@@ -7,6 +7,7 @@ type Lead = {
   contact: string | null
   message: string | null
   data: Record<string, string> | null
+  contact_preference: string | null
   created_at: string
 }
 
@@ -31,7 +32,7 @@ export function LeadsList() {
     // user's business — no manual business/widget filtering needed.
     supabase
       .from('leads')
-      .select('id, name, contact, message, data, created_at')
+      .select('id, name, contact, message, data, contact_preference, created_at')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) {
@@ -62,6 +63,7 @@ export function LeadsList() {
           <th>İletişim</th>
           <th>Mesaj</th>
           <th>Ek bilgi</th>
+          <th>Tercih</th>
           <th>Tarih</th>
         </tr>
       </thead>
@@ -72,6 +74,7 @@ export function LeadsList() {
             <td>{lead.contact ?? '—'}</td>
             <td>{lead.message ?? '—'}</td>
             <td>{formatExtra(lead.data)}</td>
+            <td>{lead.contact_preference === 'direct_contact' ? 'Doğrudan iletişim istiyor' : '—'}</td>
             <td>{formatDate(lead.created_at)}</td>
           </tr>
         ))}

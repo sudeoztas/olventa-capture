@@ -57,22 +57,33 @@ function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [slots, setSlots] = useState<Slot[] | null>(null)
-  const [mode, setMode] = useState<'message' | 'appointment'>('message')
-  const [selectedSlotId, setSelectedSlotId] = useState('')
 
   // Dynamic message-form field values, keyed by field.key (sector
   // template driven — see widgets.config.fields).
   const [values, setValues] = useState<Record<string, string>>({})
 
-  // The appointment form's own fields stay fixed for this milestone —
-  // booking goes through book_slot(), whose signature isn't dynamic.
+  // The appointment step's own fields — prefilled from the message
+  // form's name/contact once step 1 is submitted, but stay editable in
+  // case the visitor wants a different contact method for the booking.
   const [apptName, setApptName] = useState('')
   const [apptContact, setApptContact] = useState('')
   const [apptNote, setApptNote] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  // Step 1's own lead id, so step 2's "contact me instead" option can
+  // flag that specific lead without booking a slot.
+  const [leadId, setLeadId] = useState<string | null>(null)
+
+  // Sequential flow state: step 1 (the form) is done once formSubmitted
+  // is true. If the widget has open slots, showAppointmentStep switches
+  // to step 2 right after; "İptal et" backs out of it (to the plain
+  // step-1 thank-you) without touching formSubmitted.
+  const [formSubmitted, setFormSubmitted] = useState(false)
+  const [showAppointmentStep, setShowAppointmentStep] = useState(false)
+  const [selectedSlotId, setSelectedSlotId] = useState('')
+  const [contactPreferred, setContactPreferred] = useState(false)
   const [confirmedSlotTime, setConfirmedSlotTime] = useState<string | null>(null)
 
   useEffect(() => {
@@ -125,6 +136,7 @@ function App() {
   }, [widgetId])
 
   const fields = widget?.config?.fields?.length ? widget.config.fields : DEFAULT_FIELDS
+  const hasSlots = (slots?.length ?? 0) > 0
 
   function setFieldValue(key: string, value: string) {
     setValues((current) => ({ ...current, [key]: value }))
@@ -142,22 +154,28 @@ function App() {
     // sector-template-specific and goes into the free-form data column.
     const { name, contact, message, ...extra } = values
 
-    const { error } = await supabase.from('leads').insert({
-      widget_id: widgetId,
-      name: name ?? '',
-      contact: contact ?? '',
-      message: message ?? '',
-      data: extra,
+    const { data, error } = await supabase.rpc('submit_lead', {
+      p_widget_id: widgetId,
+      p_name: name ?? '',
+      p_contact: contact ?? '',
+      p_message: message || null,
+      p_data: extra,
     })
 
     setSubmitting(false)
 
-    if (error) {
+    if (error || !data) {
       setSubmitError('Gönderilemedi, lütfen tekrar deneyin.')
       return
     }
 
-    setSubmitted(true)
+    setLeadId(data as string)
+    setApptName(name ?? '')
+    setApptContact(contact ?? '')
+    setFormSubmitted(true)
+    if (hasSlots) {
+      setShowAppointmentStep(true)
+    }
   }
 
   async function handleAppointmentSubmit(e: React.FormEvent) {
@@ -193,6 +211,29 @@ function App() {
     setConfirmedSlotTime((data as BookSlotResult).slot_time)
   }
 
+  async function handleContactPreference() {
+    if (!leadId) return
+
+    setSubmitting(true)
+    setSubmitError(null)
+
+    const { error } = await supabase.rpc('mark_lead_contact_preference', { p_lead_id: leadId })
+
+    setSubmitting(false)
+
+    if (error) {
+      setSubmitError('Bir şeyler ters gitti, lütfen tekrar deneyin.')
+      return
+    }
+
+    setContactPreferred(true)
+  }
+
+  function handleCancelAppointment() {
+    setSubmitError(null)
+    setShowAppointmentStep(false)
+  }
+
   if (loadError) {
     return <p className="widget-error">{loadError}</p>
   }
@@ -203,32 +244,14 @@ function App() {
     )
   }
 
-  if (submitted) {
-    return <p className="widget-success">Teşekkürler, en kısa sürede size dönüş yapacağız.</p>
+  if (contactPreferred) {
+    return <p className="widget-success">Teşekkürler, size en kısa sürede e-posta ile ulaşacağız.</p>
   }
 
-  const hasSlots = (slots?.length ?? 0) > 0
-
-  return (
-    <div className="lead-form-wrapper">
-      <h2>{widget?.config?.title ?? 'Bize ulaşın'}</h2>
-
-      {hasSlots && (
-        <div className="mode-switch">
-          <button type="button" className={mode === 'message' ? 'active' : ''} onClick={() => setMode('message')}>
-            Mesaj gönder
-          </button>
-          <button
-            type="button"
-            className={mode === 'appointment' ? 'active' : ''}
-            onClick={() => setMode('appointment')}
-          >
-            Randevu al
-          </button>
-        </div>
-      )}
-
-      {mode === 'appointment' && hasSlots ? (
+  if (formSubmitted && showAppointmentStep && hasSlots) {
+    return (
+      <div className="lead-form-wrapper">
+        <h2>Randevu alın</h2>
         <form className="lead-form" onSubmit={handleAppointmentSubmit}>
           <label>
             Uygun saat
@@ -261,51 +284,67 @@ function App() {
           <button type="submit" disabled={submitting || !selectedSlotId}>
             {submitting ? 'Gönderiliyor…' : 'Randevu al'}
           </button>
-        </form>
-      ) : (
-        <form className="lead-form" onSubmit={handleMessageSubmit}>
-          {fields.map((field) => (
-            <label key={field.key}>
-              {field.label}
-              {field.type === 'textarea' ? (
-                <textarea
-                  value={values[field.key] ?? ''}
-                  onChange={(e) => setFieldValue(field.key, e.target.value)}
-                  rows={4}
-                  required={field.required}
-                />
-              ) : field.type === 'select' ? (
-                <select
-                  value={values[field.key] ?? ''}
-                  onChange={(e) => setFieldValue(field.key, e.target.value)}
-                  required={field.required}
-                >
-                  <option value="" disabled>
-                    Seçiniz
-                  </option>
-                  {(field.options ?? []).map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  value={values[field.key] ?? ''}
-                  onChange={(e) => setFieldValue(field.key, e.target.value)}
-                  required={field.required}
-                />
-              )}
-            </label>
-          ))}
-
-          {submitError && <p className="widget-error">{submitError}</p>}
-
-          <button type="submit" disabled={submitting || !widget}>
-            {submitting ? 'Gönderiliyor…' : (widget?.config?.submitLabel ?? 'Gönder')}
+          <button type="button" onClick={handleContactPreference} disabled={submitting}>
+            Firma benimle iletişime geçsin
+          </button>
+          <button type="button" className="appointment-cancel" onClick={handleCancelAppointment} disabled={submitting}>
+            İptal et
           </button>
         </form>
-      )}
+      </div>
+    )
+  }
+
+  if (formSubmitted) {
+    return <p className="widget-success">Teşekkürler, en kısa sürede size dönüş yapacağız.</p>
+  }
+
+  return (
+    <div className="lead-form-wrapper">
+      <h2>{widget?.config?.title ?? 'Bize ulaşın'}</h2>
+
+      <form className="lead-form" onSubmit={handleMessageSubmit}>
+        {fields.map((field) => (
+          <label key={field.key}>
+            {field.label}
+            {field.type === 'textarea' ? (
+              <textarea
+                value={values[field.key] ?? ''}
+                onChange={(e) => setFieldValue(field.key, e.target.value)}
+                rows={4}
+                required={field.required}
+              />
+            ) : field.type === 'select' ? (
+              <select
+                value={values[field.key] ?? ''}
+                onChange={(e) => setFieldValue(field.key, e.target.value)}
+                required={field.required}
+              >
+                <option value="" disabled>
+                  Seçiniz
+                </option>
+                {(field.options ?? []).map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                value={values[field.key] ?? ''}
+                onChange={(e) => setFieldValue(field.key, e.target.value)}
+                required={field.required}
+              />
+            )}
+          </label>
+        ))}
+
+        {submitError && <p className="widget-error">{submitError}</p>}
+
+        <button type="submit" disabled={submitting || !widget}>
+          {submitting ? 'Gönderiliyor…' : (widget?.config?.submitLabel ?? 'Gönder')}
+        </button>
+      </form>
     </div>
   )
 }
