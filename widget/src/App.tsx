@@ -190,6 +190,7 @@ function App() {
       p_name: apptName,
       p_contact: apptContact,
       p_message: apptNote || null,
+      p_lead_id: leadId,
     })
 
     setSubmitting(false)

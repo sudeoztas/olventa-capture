@@ -1,5 +1,13 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+
+type Appointment = {
+  id: string
+  slot_time: string
+  status: string
+  note: string | null
+  created_at: string
+}
 
 type Lead = {
   id: string
@@ -9,6 +17,13 @@ type Lead = {
   data: Record<string, string> | null
   contact_preference: string | null
   created_at: string
+  appointments: Appointment[] | null
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  pending: 'Bekliyor',
+  confirmed: 'Onaylandı',
+  cancelled: 'İptal edildi',
 }
 
 function formatDate(iso: string) {
@@ -23,23 +38,36 @@ function formatExtra(data: Record<string, string> | null) {
   return Object.values(data).filter(Boolean).join(', ')
 }
 
+function appointmentBadge(lead: Lead) {
+  const appointment = lead.appointments?.[0]
+  if (appointment) {
+    return `${formatDate(appointment.slot_time)} · ${STATUS_LABELS[appointment.status] ?? appointment.status}`
+  }
+  if (lead.contact_preference === 'direct_contact') {
+    return 'İletişim istiyor'
+  }
+  return '—'
+}
+
 export function LeadsList() {
   const [leads, setLeads] = useState<Lead[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [expandedLeadId, setExpandedLeadId] = useState<string | null>(null)
 
   useEffect(() => {
-    // RLS scopes this to leads whose widget belongs to the signed-in
-    // user's business — no manual business/widget filtering needed.
+    // RLS scopes this to leads/appointments whose widget belongs to the
+    // signed-in user's business — no manual business/widget filtering
+    // needed. appointments is embedded via its lead_id FK.
     supabase
       .from('leads')
-      .select('id, name, contact, message, data, contact_preference, created_at')
+      .select('id, name, contact, message, data, contact_preference, created_at, appointments(id, slot_time, status, note, created_at)')
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) {
           setError('Lead\'ler yüklenemedi.')
           return
         }
-        setLeads(data)
+        setLeads(data as unknown as Lead[])
       })
   }, [])
 
@@ -62,22 +90,64 @@ export function LeadsList() {
           <th>İsim</th>
           <th>İletişim</th>
           <th>Mesaj</th>
-          <th>Ek bilgi</th>
-          <th>Tercih</th>
+          <th>Randevu</th>
           <th>Tarih</th>
         </tr>
       </thead>
       <tbody>
-        {leads.map((lead) => (
-          <tr key={lead.id}>
-            <td>{lead.name ?? '—'}</td>
-            <td>{lead.contact ?? '—'}</td>
-            <td>{lead.message ?? '—'}</td>
-            <td>{formatExtra(lead.data)}</td>
-            <td>{lead.contact_preference === 'direct_contact' ? 'Doğrudan iletişim istiyor' : '—'}</td>
-            <td>{formatDate(lead.created_at)}</td>
-          </tr>
-        ))}
+        {leads.map((lead) => {
+          const expanded = expandedLeadId === lead.id
+          return (
+            <Fragment key={lead.id}>
+              <tr
+                className="lead-row"
+                onClick={() => setExpandedLeadId(expanded ? null : lead.id)}
+              >
+                <td>{lead.name ?? '—'}</td>
+                <td>{lead.contact ?? '—'}</td>
+                <td>{lead.message ?? '—'}</td>
+                <td>{appointmentBadge(lead)}</td>
+                <td>{formatDate(lead.created_at)}</td>
+              </tr>
+              {expanded && (
+                <tr className="lead-detail-row">
+                  <td colSpan={5}>
+                    <div className="lead-detail-panel">
+                      <section>
+                        <h4>Talep</h4>
+                        <p>
+                          <strong>Mesaj:</strong> {lead.message ?? '—'}
+                        </p>
+                        <p>
+                          <strong>Ek bilgi:</strong> {formatExtra(lead.data)}
+                        </p>
+                        <p>
+                          <strong>Tercih:</strong>{' '}
+                          {lead.contact_preference === 'direct_contact' ? 'Doğrudan iletişim istiyor' : '—'}
+                        </p>
+                      </section>
+
+                      {lead.appointments && lead.appointments.length > 0 && (
+                        <section>
+                          <h4>Randevu</h4>
+                          {lead.appointments.map((appointment) => (
+                            <p key={appointment.id}>
+                              <strong>{formatDate(appointment.slot_time)}</strong> ·{' '}
+                              {STATUS_LABELS[appointment.status] ?? appointment.status}
+                              {appointment.note && <> · Not: {appointment.note}</>}
+                              <br />
+                              <span className="lead-detail-meta">Alındı: {formatDate(appointment.created_at)}</span>
+                            </p>
+                          ))}
+                        </section>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          )
+        })}
       </tbody>
     </table>
   )
