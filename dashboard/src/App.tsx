@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import { AuthForm } from './components/AuthForm'
-import { WidgetsList } from './components/WidgetsList'
-import { WidgetTemplateEditor } from './components/WidgetTemplateEditor'
-import { AvailabilityManager } from './components/AvailabilityManager'
-import { LeadsList } from './components/LeadsList'
-import { AppointmentsList } from './components/AppointmentsList'
+import { AppLayout } from './components/AppLayout'
+import { DashboardPage } from './pages/DashboardPage'
+import { LeadsPage } from './pages/LeadsPage'
+import { AppointmentsPage } from './pages/AppointmentsPage'
 import './App.css'
 
 function App() {
@@ -30,26 +30,16 @@ function App() {
     return null
   }
 
-  if (!session) {
-    return <AuthForm />
-  }
-
   return (
-    <div className="dashboard">
-      <header className="dashboard-header">
-        <span>{session.user.email}</span>
-        <button onClick={() => supabase.auth.signOut()}>Çıkış yap</button>
-      </header>
-      <main>
-        <WidgetsList />
-        <WidgetTemplateEditor />
-        <AvailabilityManager />
-        <h1>Lead'ler</h1>
-        <LeadsList />
-        <h1>Randevular</h1>
-        <AppointmentsList />
-      </main>
-    </div>
+    <Routes>
+      <Route path="/login" element={session ? <Navigate to="/" replace /> : <AuthForm />} />
+      <Route element={<AppLayout session={session} />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/gorusme-talebi" element={<LeadsPage />} />
+        <Route path="/randevu" element={<AppointmentsPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 
