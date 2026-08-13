@@ -28,7 +28,7 @@ type WidgetConfig = {
 type Widget = {
   id: string
   config: WidgetConfig
-  businesses: { name: string } | null
+  businesses: { name: string }
 }
 
 type SectorTemplate = {
@@ -140,7 +140,7 @@ function WidgetEditor({ widget, templates }: { widget: Widget; templates: Sector
 
   return (
     <div className="widget-template-editor">
-      <h3>{widget.businesses?.name ?? 'İşletme'}</h3>
+      <h3>{widget.businesses.name}</h3>
       <p className="template-current">
         Şu anki şablon: {widget.config.templateName ?? 'yok (varsayılan alanlar)'}
       </p>
@@ -218,10 +218,14 @@ export function WidgetTemplateEditor() {
   const [templates, setTemplates] = useState<SectorTemplate[] | null>(null)
 
   useEffect(() => {
-    // RLS scopes businesses (and the join) to the signed-in owner.
+    // widgets is publicly readable (the embed needs it with no session),
+    // so RLS alone doesn't scope this to the signed-in owner. The
+    // businesses!inner join does: it drops any widget whose business row
+    // isn't visible under businesses RLS, instead of returning it with a
+    // null business.
     supabase
       .from('widgets')
-      .select('id, config, businesses(name)')
+      .select('id, config, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })

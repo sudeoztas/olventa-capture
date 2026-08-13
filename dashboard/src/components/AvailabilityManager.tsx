@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 
 type Widget = {
   id: string
-  businesses: { name: string } | null
+  businesses: { name: string }
 }
 
 type Slot = {
@@ -68,7 +68,7 @@ function WidgetAvailability({ widget }: { widget: Widget }) {
 
   return (
     <div className="availability-widget">
-      <h3>{widget.businesses?.name ?? 'İşletme'}</h3>
+      <h3>{widget.businesses.name}</h3>
 
       <form className="availability-add-form" onSubmit={handleAdd}>
         <input
@@ -110,10 +110,14 @@ export function AvailabilityManager() {
   const [widgets, setWidgets] = useState<Widget[] | null>(null)
 
   useEffect(() => {
-    // RLS scopes businesses (and the join) to the signed-in owner.
+    // widgets is publicly readable (the embed needs it with no session),
+    // so RLS alone doesn't scope this to the signed-in owner. The
+    // businesses!inner join does: it drops any widget whose business row
+    // isn't visible under businesses RLS, instead of returning it with a
+    // null business.
     supabase
       .from('widgets')
-      .select('id, businesses(name)')
+      .select('id, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })

@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 
 type Widget = {
   id: string
-  businesses: { name: string } | null
+  businesses: { name: string }
 }
 
 const WIDGET_APP_URL = import.meta.env.VITE_WIDGET_APP_URL ?? 'http://localhost:5174'
@@ -12,10 +12,14 @@ export function WidgetsList() {
   const [widgets, setWidgets] = useState<Widget[] | null>(null)
 
   useEffect(() => {
-    // RLS scopes businesses (and the join) to the signed-in owner.
+    // widgets is publicly readable (the embed needs it with no session),
+    // so RLS alone doesn't scope this to the signed-in owner. The
+    // businesses!inner join does: it drops any widget whose business row
+    // isn't visible under businesses RLS, instead of returning it with a
+    // null business.
     supabase
       .from('widgets')
-      .select('id, businesses(name)')
+      .select('id, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })
@@ -35,7 +39,7 @@ export function WidgetsList() {
       <ul>
         {widgets.map((widget) => (
           <li key={widget.id}>
-            {widget.businesses?.name ?? 'İşletme'} —{' '}
+            {widget.businesses.name} —{' '}
             <a href={`${WIDGET_APP_URL}/?widgetId=${widget.id}`} target="_blank" rel="noreferrer">
               test formunu aç
             </a>{' '}
