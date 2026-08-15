@@ -1,14 +1,17 @@
 # Lead Collector
 
-M1–M5 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömülebilen embed snippet'i,
-randevu alma akışı, ve sektöre göre self-servis form şablonları.
+M1–M7 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömülebilen embed snippet'i,
+randevu alma akışı, sektöre göre self-servis form şablonları, ve lead'leri dönüşüm olasılığına
+göre skorlayan bir Python ML pipeline'ı.
 
 ## Yapı
 
 - `/widget` — React (Vite) embeddable form widget. Ziyaretçi ya bir mesaj bırakır ya da işletmenin tanımladığı uygun bir saatten randevu alır; her ikisi de Supabase'e (`leads`, `appointments`) publishable key ile doğrudan yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
 - `/dashboard` — React (Vite) işletme sahibi paneli. Supabase Auth (email/password) ile giriş yapar, kendi `business_id`'sine ait lead'leri, randevuları görür ve widget'ı için randevu uygunluk saatleri tanımlar.
 - `/embed` — Sitelere gömülecek vanilla JS snippet (`embed.js`) ve iki örnek sayfa (`example.html`, `test-site.html`). Widget'ı iframe olarak sayfaya enjekte eder, widget'tan gelen `postMessage` ile iframe yüksekliğini içeriğe göre otomatik ayarlar.
-- `/ml` — İleride eklenecek Python tabanlı skorlama/servis kodları için ayrılmış, şu an boş.
+- `/ml` — Python tabanlı lead skorlama pipeline'ı (M6): `leads.score`'u dönüşüm olasılığına göre
+  doldurur. Detay: [ml/README.md](ml/README.md).
+- `/docs` — Gömme rehberi, yeni sektör şablonu ekleme rehberi, ve proje sonuç raporu (M7).
 - `/supabase` — Supabase CLI migration dosyaları (schema + RLS).
 
 ## Embed'i test etme
@@ -94,6 +97,27 @@ e-posta onayı gerektiği için oturum açamadım, zararsız ama kullanılmayan 
   aynı anda ikinci bir ziyaretçinin aynı saati almasını engeller), lead ve appointment kaydı bu
   fonksiyon içinde birlikte oluşturulur, ve widget'ta "Randevunuz alındı: …" onay mesajı gösterilir.
 - Dashboard → **Randevular** bölümünde gelen randevular (saat, isim, iletişim, durum) listelenir.
+
+## Lead skorlama (M6)
+
+- `leads.score` (M1'den beri var, kullanılmıyordu) artık `ml/` altındaki bir Python pipeline'ı
+  tarafından dolduruluyor — bir lead'in randevuya dönüşme olasılığını tahmin eden basit bir
+  `LogisticRegression` modeli. Yeterli gerçek veri yoksa (bugünkü durum) şema uyumlu sentetik
+  veriyle eğitiliyor; yeterli gerçek lead birikince pipeline otomatik olarak gerçek veriye geçer.
+- Dashboard → **Görüşme Talebi** sayfasındaki "Puan" sütunu bu skoru gösterir; liste skora göre
+  (yüksekten düşüğe, henüz skorlanmamışlar en sona) sıralanır.
+- Kurulum, çalıştırma, ve modelin değerlendirme raporu için bkz. [ml/README.md](ml/README.md).
+- Skorlama şu an elle çalıştırılıyor (zamanlanmış bir job değil) — bilinçli bir M6 sınırlaması,
+  bkz. `ml/README.md`.
+
+## Dokümantasyon (M7)
+
+- [docs/GOMME_REHBERI.md](docs/GOMME_REHBERI.md) — widget'ı gerçek bir müşteri sitesine gömme.
+- [docs/SEKTOR_SABLONU_EKLEME.md](docs/SEKTOR_SABLONU_EKLEME.md) — yeni bir sektör şablonu
+  ekleme (self-serve alan editörü ve yeniden kullanılabilir `sector_templates` satırı olmak
+  üzere iki yol).
+- [docs/PROJE_RAPORU.md](docs/PROJE_RAPORU.md) — ne yapıldı, önemli kararlar, ML sonuçları,
+  sırada ne var.
 
 ## Ortam değişkenleri
 

@@ -17,6 +17,7 @@ type Lead = {
   data: Record<string, string> | null
   contact_preference: string | null
   created_at: string
+  score: number | null
   appointments: Appointment[] | null
 }
 
@@ -36,6 +37,12 @@ function formatDate(iso: string) {
 function formatExtra(data: Record<string, string> | null) {
   if (!data || Object.keys(data).length === 0) return '—'
   return Object.values(data).filter(Boolean).join(', ')
+}
+
+function scoreBadge(score: number | null) {
+  if (score === null) return <span className="score-badge score-unscored">—</span>
+  const band = score >= 70 ? 'score-high' : score >= 40 ? 'score-mid' : 'score-low'
+  return <span className={`score-badge ${band}`}>{score}</span>
 }
 
 function appointmentBadge(lead: Lead) {
@@ -60,7 +67,8 @@ export function LeadsList() {
     // needed. appointments is embedded via its lead_id FK.
     supabase
       .from('leads')
-      .select('id, name, contact, message, data, contact_preference, created_at, appointments(id, slot_time, status, note, created_at)')
+      .select('id, name, contact, message, data, contact_preference, created_at, score, appointments(id, slot_time, status, note, created_at)')
+      .order('score', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
         if (error) {
@@ -90,6 +98,7 @@ export function LeadsList() {
           <th>İsim</th>
           <th>İletişim</th>
           <th>Mesaj</th>
+          <th>Puan</th>
           <th>Randevu</th>
           <th>Tarih</th>
         </tr>
@@ -106,12 +115,13 @@ export function LeadsList() {
                 <td>{lead.name ?? '—'}</td>
                 <td>{lead.contact ?? '—'}</td>
                 <td>{lead.message ?? '—'}</td>
+                <td>{scoreBadge(lead.score)}</td>
                 <td>{appointmentBadge(lead)}</td>
                 <td>{formatDate(lead.created_at)}</td>
               </tr>
               {expanded && (
                 <tr className="lead-detail-row">
-                  <td colSpan={5}>
+                  <td colSpan={6}>
                     <div className="lead-detail-panel">
                       <section>
                         <h4>Talep</h4>

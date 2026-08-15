@@ -178,6 +178,36 @@ main {
   font-size: 0.8rem;
 }
 
+.score-badge {
+  display: inline-block;
+  min-width: 1.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.score-high {
+  background: #e6f4ea;
+  color: #1e7d34;
+}
+
+.score-mid {
+  background: #fff4e0;
+  color: #a15c00;
+}
+
+.score-low {
+  background: #fbeaea;
+  color: #a12626;
+}
+
+.score-unscored {
+  color: #999;
+  font-weight: 400;
+}
+
 .widgets-list {
   margin-bottom: 1.5rem;
 }
