@@ -14,7 +14,8 @@
   self-serve uygulama + alan düzenleme. İki gerçek şablon (Hukuk, Kuaför).
 - **M6 — Lead skorlama (ML)**: Python pipeline, dönüşüm olasılığına göre `leads.score` yazıyor,
   dashboard skora göre sıralıyor. Detay aşağıda.
-- **M7 — Dokümantasyon**: bu rapor + [ml/README.md](../ml/README.md),
+- **M7 — Dokümantasyon**: bu rapor + [docs/milestones/](milestones/M7_dokumantasyon.md)'da her
+  milestone için ayrı, adım adım dokümantasyon + [ml/README.md](../ml/README.md),
   [docs/GOMME_REHBERI.md](GOMME_REHBERI.md), [docs/SEKTOR_SABLONU_EKLEME.md](SEKTOR_SABLONU_EKLEME.md).
 
 ## Önemli kararlar

@@ -4,6 +4,9 @@ M1–M7 tamamlandı: schema + RLS, dashboard/widget uçları, sitelere gömüleb
 randevu alma akışı, sektöre göre self-servis form şablonları, ve lead'leri dönüşüm olasılığına
 göre skorlayan bir Python ML pipeline'ı.
 
+Her milestone'un ne yaptığını, neden öyle tasarlandığını ve adım adım nasıl doğrulanacağını
+ayrı ayrı okumak için: **[docs/milestones/](docs/milestones/M7_dokumantasyon.md)**.
+
 ## Yapı
 
 - `/widget` — React (Vite) embeddable form widget. Ziyaretçi ya bir mesaj bırakır ya da işletmenin tanımladığı uygun bir saatten randevu alır; her ikisi de Supabase'e (`leads`, `appointments`) publishable key ile doğrudan yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
@@ -17,7 +20,9 @@ göre skorlayan bir Python ML pipeline'ı.
   [docs/GOMME_REHBERI.md](docs/GOMME_REHBERI.md).
 - `/ml` — Python tabanlı lead skorlama pipeline'ı (M6): `leads.score`'u dönüşüm olasılığına göre
   doldurur. Detay: [ml/README.md](ml/README.md).
-- `/docs` — Gömme rehberi, yeni sektör şablonu ekleme rehberi, ve proje sonuç raporu (M7).
+- `/docs` — [docs/milestones/](docs/milestones/M7_dokumantasyon.md)'da her milestone için ayrı,
+  adım adım dokümantasyon (M1-M6); üst seviyede gömme rehberi, yeni sektör şablonu ekleme
+  rehberi, ve proje sonuç raporu (M7).
 - `/supabase` — Supabase CLI migration dosyaları (schema + RLS).
 
 ## Embed'i test etme
