@@ -59,8 +59,14 @@ Geliştirme planında bilinçli olarak kapsam dışı tutuldu:
 - E-posta/SMS bildirim altyapısı (ekran üstü onay yeterli görüldü)
 - Çok dilli widget
 
-Ayrıca bu turda ortaya çıkan, doğal bir sonraki adım: **zamanlanmış/otomatik yeniden skorlama**
-— M6'daki skorlama şu an elle (`python score_leads.py`) çalıştırılıyor; bir cron/scheduled job
-haline getirmek en yakın takip işi olurdu. Ve [docs/GOMME_REHBERI.md](GOMME_REHBERI.md)'de
-belirtildiği gibi, `embed.js`'in kendisinin herkese açık, kararlı bir URL'den servis edilmesi
-gerekiyor — gerçek bir müşteriye gömme adımı vermeden önce bu çözülmeli.
+**Sonradan çözülenler:** `embed.js` artık `widget/public/embed.js`'de yaşıyor, widget'ın kendi
+Vercel deploy'undan servis ediliyor (ayrı hosting gerekmiyor, bkz.
+[docs/GOMME_REHBERI.md](GOMME_REHBERI.md)); ve M6'nın skorlaması artık
+[.github/workflows/score_leads.yml](../.github/workflows/score_leads.yml) ile günlük otomatik
+çalışıyor (repo secrets'a `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` eklenmesi gerekiyor — bkz.
+[ml/README.md](../ml/README.md)), elle çalıştırma da hâlâ mümkün.
+
+Gerçek bir müşteriye gömme adımı vermeden önce kalan tek pratik eksik: yeterli gerçek lead
+birikmemiş olması — model hâlâ sentetik veriyle çalışıyor, gerçek dönüşüm verisi yansımıyor.
+Bu, tasarım gereği kendiliğinden çözülecek (eşik aşılınca pipeline otomatik geçiş yapıyor), yeni
+bir kod değişikliği gerekmiyor.

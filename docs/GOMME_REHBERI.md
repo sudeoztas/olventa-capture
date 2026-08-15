@@ -10,11 +10,10 @@ işaret eder — `http://localhost:5174` sadece yerel geliştirme içindir. Verc
 adresini (ör. `https://<proje-adi>.vercel.app` veya bağladıysanız kendi alan adınız) Vercel
 projesinin dashboard'undan alın.
 
-**Bilinen boşluk:** `embed.js`'in kendisi de (bkz. [embed/embed.js](../embed/embed.js)) şu an
-sadece bu repodaki bir dosya — herkese açık, kararlı bir URL'den servis edilmiyor henüz. Gerçek
-bir müşteriye `<script src="...">` verebilmek için `embed.js`'i bir yerden (widget'ın kendi
-Vercel deploy'unun `public/` klasöründen, ya da ayrı bir statik host'tan) yayınlamanız gerekiyor
-— bu, bugünkü kapsamın dışında bırakıldı, bir sonraki adım olarak not edildi.
+`embed.js`'in kendisi artık [widget/public/embed.js](../widget/public/embed.js)'de yaşıyor —
+Vite, `public/` altındaki dosyaları hem `npm run dev`'de hem de production build'de olduğu gibi
+servis eder. Yani ayrı bir hosting'e gerek yok: `embed.js` her zaman widget uygulamasıyla **aynı
+adreste** — `data-base-url` neyse, script `src`'i de o adresin sonuna `/embed.js` eklenmiş hali.
 
 ## 2. Widget id'ni bul
 
@@ -28,15 +27,15 @@ Müşterinin HTML'ine, widget'ın görünmesini istediğin yere şunu ekle:
 
 ```html
 <script
-  src="https://<embed-dosyasinin-yayinlandigi-adres>/embed.js"
+  src="https://<widget-uygulamasinin-vercel-adresi>/embed.js"
   data-widget-id="BURAYA_WIDGET_ID"
   data-base-url="https://<widget-uygulamasinin-vercel-adresi>"
 ></script>
 ```
 
 - `data-widget-id`: adım 2'den aldığın id.
-- `data-base-url`: widget uygulamasının canlı adresi (sondaki `/` olsun olmasın fark etmez,
-  `embed.js` kendisi temizliyor).
+- `data-base-url` ve `src`'in host kısmı: **aynı** adres — widget uygulamasının canlı adresi
+  (sondaki `/` olsun olmasın fark etmez, `embed.js` kendisi temizliyor).
 
 Bu ikisi eksikse `embed.js` konsola açık bir hata basar (`data-widget-id eksik.` /
 `data-base-url eksik.`) ve hiçbir şey enjekte etmez — sessizce bozulmaz.

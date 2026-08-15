@@ -52,9 +52,21 @@ kullanıldığı, precision/recall/F1 (sınıf dengesizliği nedeniyle accuracy 
 sınırlamalar (sentetik veri, sağ-sansürleme, küçük işletme sayısı, rastgele train/test
 bölünmesi).
 
-## Bilinen sınırlama
+## Zamanlanmış çalıştırma (GitHub Actions)
 
-Skorlama elle çalıştırılıyor — zamanlanmış/otomatik bir job yok (proje "minimal infra"
-prensibiyle bilinçli olarak kapsam dışı bırakıldı). Yani `python score_leads.py` her
-çalıştırıldığında skorlar günceller; iki çalıştırma arasında yeni gelen lead'ler skorsuz
-(`NULL`) kalır. Zamanlanmış bir rescoring job'u doğal bir sonraki adım.
+Elle çalıştırmaya ek olarak, [.github/workflows/score_leads.yml](../.github/workflows/score_leads.yml)
+her gün 03:00 UTC'de otomatik olarak `train.py`'ı çalıştırır (repo → **Actions** sekmesinden
+"Run workflow" ile elle de tetiklenebilir). `evaluation_report.md` değiştiyse otomatik commit'lenir.
+
+Çalışması için repo'ya iki secret eklenmesi gerekiyor (GitHub → repo → **Settings → Secrets and
+variables → Actions → New repository secret**):
+
+- `SUPABASE_URL` — `.env`'deki ile aynı.
+- `SUPABASE_SERVICE_ROLE_KEY` — `.env`'deki ile aynı, service_role secret.
+
+Bu ikisi eklenmeden workflow her gece başarısız olur (Supabase'e bağlanamaz) — zararsız ama
+gereksiz; secrets eklenene kadar elle çalıştırmaya devam edebilirsin.
+
+İki çalıştırma arasında (elle ya da zamanlanmış) yeni gelen lead'ler bir sonraki çalıştırmaya
+kadar skorsuz (`NULL`) kalır — bu normal, `score_leads.py`/`train.py` her çalıştığında tüm
+lead'leri yeniden hesaplıyor.

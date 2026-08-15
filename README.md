@@ -8,7 +8,13 @@ göre skorlayan bir Python ML pipeline'ı.
 
 - `/widget` — React (Vite) embeddable form widget. Ziyaretçi ya bir mesaj bırakır ya da işletmenin tanımladığı uygun bir saatten randevu alır; her ikisi de Supabase'e (`leads`, `appointments`) publishable key ile doğrudan yazılır. `localhost:5174`'te bağımsız çalışır, aynı build iframe içine de gömülebilir.
 - `/dashboard` — React (Vite) işletme sahibi paneli. Supabase Auth (email/password) ile giriş yapar, kendi `business_id`'sine ait lead'leri, randevuları görür ve widget'ı için randevu uygunluk saatleri tanımlar.
-- `/embed` — Sitelere gömülecek vanilla JS snippet (`embed.js`) ve iki örnek sayfa (`example.html`, `test-site.html`). Widget'ı iframe olarak sayfaya enjekte eder, widget'tan gelen `postMessage` ile iframe yüksekliğini içeriğe göre otomatik ayarlar.
+- `/embed` — İki örnek sayfa (`example.html`, `test-site.html`), gerçek bir müşteri sitesine
+  gömme senaryosunu gösteriyor. Vanilla JS snippet'in kendisi (`embed.js`) artık
+  `widget/public/embed.js`'de yaşıyor — Vite `public/`'i olduğu gibi servis ettiği için widget
+  uygulamasıyla aynı adresten (dev'de `localhost:5174`, prod'da widget'ın Vercel adresi)
+  gelir, ayrı bir hosting gerekmez. Widget'ı iframe olarak sayfaya enjekte eder, widget'tan
+  gelen `postMessage` ile iframe yüksekliğini içeriğe göre otomatik ayarlar. Detay:
+  [docs/GOMME_REHBERI.md](docs/GOMME_REHBERI.md).
 - `/ml` — Python tabanlı lead skorlama pipeline'ı (M6): `leads.score`'u dönüşüm olasılığına göre
   doldurur. Detay: [ml/README.md](ml/README.md).
 - `/docs` — Gömme rehberi, yeni sektör şablonu ekleme rehberi, ve proje sonuç raporu (M7).
@@ -20,7 +26,11 @@ göre skorlayan bir Python ML pipeline'ı.
 cd widget && npm install && npm run dev   # http://localhost:5174
 ```
 
-Ayrı bir terminalde `/embed/test-site.html`'i bir dosya sunucusundan aç (ör. `npx serve embed` veya doğrudan `file://` ile aç). Sayfa, sıradan bir kuaför salonu web sitesi gibi görünür ve `embed.js` ile gömülü widget'ı "İletişim" bölümünde gösterir. Form içeriği (hata/başarı durumları dahil) değiştikçe iframe boyu otomatik ayarlanır.
+`/embed/test-site.html`'i doğrudan `file://` ile aç (script etiketi artık `embed.js`'i
+`http://localhost:5174/embed.js`'den mutlak adresle çektiği için ayrı bir dosya sunucusuna gerek
+yok — widget dev server'ının ayakta olması yeterli). Sayfa, sıradan bir kuaför salonu web sitesi
+gibi görünür ve `embed.js` ile gömülü widget'ı "İletişim" bölümünde gösterir. Form içeriği
+(hata/başarı durumları dahil) değiştikçe iframe boyu otomatik ayarlanır.
 
 ## Supabase migration'larını uygulama
 
@@ -107,8 +117,12 @@ e-posta onayı gerektiği için oturum açamadım, zararsız ama kullanılmayan 
 - Dashboard → **Görüşme Talebi** sayfasındaki "Puan" sütunu bu skoru gösterir; liste skora göre
   (yüksekten düşüğe, henüz skorlanmamışlar en sona) sıralanır.
 - Kurulum, çalıştırma, ve modelin değerlendirme raporu için bkz. [ml/README.md](ml/README.md).
-- Skorlama şu an elle çalıştırılıyor (zamanlanmış bir job değil) — bilinçli bir M6 sınırlaması,
-  bkz. `ml/README.md`.
+- Skorlama hem elle (`python score_leads.py` / `python train.py`) hem de otomatik çalışır:
+  [.github/workflows/score_leads.yml](.github/workflows/score_leads.yml) her gün 03:00 UTC'de
+  (ve elle "Run workflow" ile istendiğinde) `train.py`'ı çalıştırır ve değişirse
+  `evaluation_report.md`'yi otomatik commit'ler. Çalışması için repo secrets'a `SUPABASE_URL`
+  ve `SUPABASE_SERVICE_ROLE_KEY` eklenmesi gerekir (Settings → Secrets and variables →
+  Actions).
 
 ## Dokümantasyon (M7)
 

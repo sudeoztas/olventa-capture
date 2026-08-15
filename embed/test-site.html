@@ -137,9 +137,14 @@
       and the URL where the widget app is running. embed.js finds this
       tag via document.currentScript, injects an iframe right after it,
       and resizes that iframe as the widget's content changes.
+
+      embed.js itself now lives at widget/public/embed.js, so Vite
+      serves it from the widget app's own origin (dev: localhost:5174,
+      prod: the widget's Vercel URL) -- src and data-base-url always
+      point at the same address, no separate hosting needed.
     -->
     <script
-      src="./embed.js"
+      src="http://localhost:5174/embed.js"
       data-widget-id="55555555-5555-5555-5555-555555555555"
       data-base-url="http://localhost:5174"
     ></script>
