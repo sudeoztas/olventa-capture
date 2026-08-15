@@ -3,105 +3,141 @@ import { supabase } from '../lib/supabaseClient'
 
 type Widget = {
   id: string
+  slot_duration_minutes: number
   businesses: { name: string }
 }
 
-type Slot = {
-  id: string
+type DayHours = {
+  day_of_week: number
+  is_open: boolean
   start_time: string
-  is_booked: boolean
+  end_time: string
 }
 
-function formatSlot(iso: string) {
-  return new Date(iso).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
+const DAYS: { value: number; label: string }[] = [
+  { value: 1, label: 'Pazartesi' },
+  { value: 2, label: 'Salı' },
+  { value: 3, label: 'Çarşamba' },
+  { value: 4, label: 'Perşembe' },
+  { value: 5, label: 'Cuma' },
+  { value: 6, label: 'Cumartesi' },
+  { value: 0, label: 'Pazar' },
+]
+
+const SLOT_DURATIONS = [30, 45, 60, 90]
+
+function defaultHours(): Record<number, DayHours> {
+  const hours: Record<number, DayHours> = {}
+  for (const day of DAYS) {
+    hours[day.value] = { day_of_week: day.value, is_open: false, start_time: '09:00', end_time: '18:00' }
+  }
+  return hours
 }
 
-function WidgetAvailability({ widget }: { widget: Widget }) {
-  const [slots, setSlots] = useState<Slot[] | null>(null)
-  const [newTime, setNewTime] = useState('')
-  const [error, setError] = useState<string | null>(null)
+// "09:00:00" (Postgres time) -> "09:00" (<input type="time"> expects this).
+function toInputTime(value: string) {
+  return value.slice(0, 5)
+}
 
-  function loadSlots() {
+function WidgetBusinessHours({ widget }: { widget: Widget }) {
+  const [hours, setHours] = useState<Record<number, DayHours>>(defaultHours())
+  const [slotDuration, setSlotDuration] = useState(widget.slot_duration_minutes)
+  const [status, setStatus] = useState<string | null>(null)
+
+  useEffect(() => {
     supabase
-      .from('availability_slots')
-      .select('id, start_time, is_booked')
+      .from('business_hours')
+      .select('day_of_week, is_open, start_time, end_time')
       .eq('widget_id', widget.id)
-      .gte('start_time', new Date().toISOString())
-      .order('start_time', { ascending: true })
       .then(({ data, error }) => {
-        if (error) {
-          setError('Uygunluk saatleri yüklenemedi.')
-          return
-        }
-        setSlots(data)
+        if (error || !data) return
+        setHours((current) => {
+          const next = { ...current }
+          for (const row of data as DayHours[]) {
+            next[row.day_of_week] = {
+              day_of_week: row.day_of_week,
+              is_open: row.is_open,
+              start_time: toInputTime(row.start_time),
+              end_time: toInputTime(row.end_time),
+            }
+          }
+          return next
+        })
       })
+  }, [widget.id])
+
+  function updateDay(day: number, patch: Partial<DayHours>) {
+    setHours((current) => ({ ...current, [day]: { ...current[day], ...patch } }))
   }
 
-  useEffect(loadSlots, [widget.id])
+  async function handleSave() {
+    setStatus(null)
 
-  async function handleAdd(e: React.FormEvent) {
-    e.preventDefault()
-    if (!newTime) return
+    const rows = DAYS.map((day) => ({ widget_id: widget.id, ...hours[day.value] }))
 
-    const { error } = await supabase
-      .from('availability_slots')
-      .insert({ widget_id: widget.id, start_time: new Date(newTime).toISOString() })
+    const { error: hoursError } = await supabase
+      .from('business_hours')
+      .upsert(rows, { onConflict: 'widget_id,day_of_week' })
 
-    if (error) {
-      setError('Eklenemedi, lütfen tekrar deneyin.')
-      return
-    }
+    const { error: widgetError } = await supabase
+      .from('widgets')
+      .update({ slot_duration_minutes: slotDuration })
+      .eq('id', widget.id)
 
-    setNewTime('')
-    setError(null)
-    loadSlots()
-  }
-
-  async function handleDelete(slotId: string) {
-    const { error } = await supabase.from('availability_slots').delete().eq('id', slotId)
-    if (error) {
-      setError('Silinemedi, lütfen tekrar deneyin.')
-      return
-    }
-    loadSlots()
+    setStatus(hoursError || widgetError ? 'Kaydedilemedi, tekrar dene.' : 'Kaydedildi.')
   }
 
   return (
     <div className="availability-widget">
       <h3>{widget.businesses.name}</h3>
 
-      <form className="availability-add-form" onSubmit={handleAdd}>
-        <input
-          type="datetime-local"
-          value={newTime}
-          onChange={(e) => setNewTime(e.target.value)}
-          required
-        />
-        <button type="submit">Uygunluk ekle</button>
-      </form>
-
-      {error && <p className="leads-error">{error}</p>}
-
-      {slots === null ? (
-        <p>Yükleniyor…</p>
-      ) : slots.length === 0 ? (
-        <p>Henüz uygunluk eklenmedi.</p>
-      ) : (
-        <ul className="availability-slot-list">
-          {slots.map((slot) => (
-            <li key={slot.id}>
-              <span>{formatSlot(slot.start_time)}</span>
-              {slot.is_booked ? (
-                <span className="slot-booked">dolu</span>
-              ) : (
-                <button type="button" onClick={() => handleDelete(slot.id)}>
-                  Sil
-                </button>
-              )}
-            </li>
+      <label className="slot-duration-field">
+        Randevu süresi
+        <select value={slotDuration} onChange={(e) => setSlotDuration(Number(e.target.value))}>
+          {SLOT_DURATIONS.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {minutes} dk
+            </option>
           ))}
-        </ul>
-      )}
+        </select>
+      </label>
+
+      <ul className="business-hours-list">
+        {DAYS.map((day) => {
+          const dayHours = hours[day.value]
+          return (
+            <li key={day.value}>
+              <label className="day-toggle">
+                <input
+                  type="checkbox"
+                  checked={dayHours.is_open}
+                  onChange={(e) => updateDay(day.value, { is_open: e.target.checked })}
+                />
+                {day.label}
+              </label>
+              <input
+                type="time"
+                value={dayHours.start_time}
+                onChange={(e) => updateDay(day.value, { start_time: e.target.value })}
+                disabled={!dayHours.is_open}
+              />
+              <span className="time-sep">–</span>
+              <input
+                type="time"
+                value={dayHours.end_time}
+                onChange={(e) => updateDay(day.value, { end_time: e.target.value })}
+                disabled={!dayHours.is_open}
+              />
+            </li>
+          )
+        })}
+      </ul>
+
+      <button type="button" className="save-fields-button" onClick={handleSave}>
+        Mesai saatlerini kaydet
+      </button>
+
+      {status && <p className="template-status">{status}</p>}
     </div>
   )
 }
@@ -117,7 +153,7 @@ export function AvailabilityManager() {
     // null business.
     supabase
       .from('widgets')
-      .select('id, businesses!inner(name)')
+      .select('id, slot_duration_minutes, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })
@@ -131,7 +167,7 @@ export function AvailabilityManager() {
     <section className="availability-manager">
       <h2>Randevu Uygunluğu</h2>
       {widgets.map((widget) => (
-        <WidgetAvailability key={widget.id} widget={widget} />
+        <WidgetBusinessHours key={widget.id} widget={widget} />
       ))}
     </section>
   )

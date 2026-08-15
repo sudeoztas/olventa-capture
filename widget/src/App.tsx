@@ -23,8 +23,7 @@ type Widget = {
 }
 
 type Slot = {
-  id: string
-  start_time: string
+  slot_time: string
 }
 
 type BookSlotResult = {
@@ -82,7 +81,7 @@ function App() {
   // step-1 thank-you) without touching formSubmitted.
   const [formSubmitted, setFormSubmitted] = useState(false)
   const [showAppointmentStep, setShowAppointmentStep] = useState(false)
-  const [selectedSlotId, setSelectedSlotId] = useState('')
+  const [selectedSlotTime, setSelectedSlotTime] = useState('')
   const [contactPreferred, setContactPreferred] = useState(false)
   const [confirmedSlotTime, setConfirmedSlotTime] = useState<string | null>(null)
 
@@ -110,16 +109,11 @@ function App() {
     if (!widgetId) return
 
     supabase
-      .from('availability_slots')
-      .select('id, start_time')
-      .eq('widget_id', widgetId)
-      .eq('is_booked', false)
-      .gt('start_time', new Date().toISOString())
-      .order('start_time', { ascending: true })
+      .rpc('get_available_slots', { p_widget_id: widgetId })
       .then(({ data, error }) => {
         if (error || !data) return
         setSlots(data)
-        setSelectedSlotId((current) => current || data[0]?.id || '')
+        setSelectedSlotTime((current) => current || data[0]?.slot_time || '')
       })
   }, [widgetId])
 
@@ -180,13 +174,14 @@ function App() {
 
   async function handleAppointmentSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!selectedSlotId) return
+    if (!selectedSlotTime || !widgetId) return
 
     setSubmitting(true)
     setSubmitError(null)
 
     const { data, error } = await supabase.rpc('book_slot', {
-      p_slot_id: selectedSlotId,
+      p_widget_id: widgetId,
+      p_slot_time: selectedSlotTime,
       p_name: apptName,
       p_contact: apptContact,
       p_message: apptNote || null,
@@ -204,8 +199,8 @@ function App() {
       )
       // the slot is stale either way (taken, or gone) — drop it so the
       // visitor can't resubmit the same one.
-      setSlots((current) => current?.filter((slot) => slot.id !== selectedSlotId) ?? current)
-      setSelectedSlotId((current) => (current === selectedSlotId ? '' : current))
+      setSlots((current) => current?.filter((slot) => slot.slot_time !== selectedSlotTime) ?? current)
+      setSelectedSlotTime((current) => (current === selectedSlotTime ? '' : current))
       return
     }
 
@@ -256,10 +251,10 @@ function App() {
         <form className="lead-form" onSubmit={handleAppointmentSubmit}>
           <label>
             Uygun saat
-            <select value={selectedSlotId} onChange={(e) => setSelectedSlotId(e.target.value)} required>
+            <select value={selectedSlotTime} onChange={(e) => setSelectedSlotTime(e.target.value)} required>
               {slots!.map((slot) => (
-                <option key={slot.id} value={slot.id}>
-                  {formatSlot(slot.start_time)}
+                <option key={slot.slot_time} value={slot.slot_time}>
+                  {formatSlot(slot.slot_time)}
                 </option>
               ))}
             </select>
@@ -282,7 +277,7 @@ function App() {
 
           {submitError && <p className="widget-error">{submitError}</p>}
 
-          <button type="submit" disabled={submitting || !selectedSlotId}>
+          <button type="submit" disabled={submitting || !selectedSlotTime}>
             {submitting ? 'Gönderiliyor…' : 'Randevu al'}
           </button>
           <button type="button" onClick={handleContactPreference} disabled={submitting}>

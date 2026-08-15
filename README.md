@@ -101,17 +101,20 @@ e-posta onayı gerektiği için oturum açamadım, zararsız ama kullanılmayan 
   formu hâlâ sabit Ad Soyad/E-posta/Not alanlarını kullanıyor — `book_slot()` imzasını
   genişletmek (M4'teki RLS sorunlarından sonra) bu milestone'un kapsamı dışında tutuldu.
 
-## Randevu akışı (M4)
+## Randevu akışı (M4, otomatik mesai saatleriyle güncellendi)
 
-- Dashboard → **Randevu Uygunluğu**: her widget için tarih/saat seçip "Uygunluk ekle" ile tekil
-  bir randevu slotu yayınlarsın (haftalık tekrar eden program değil — her slot ayrı bir satır).
-  Dolu slotlar "dolu" olarak işaretlenir, silinemez; boş slotlar silinebilir.
-- Widget, o widget'a ait gelecekteki boş slotları görürse formun üstünde "Mesaj gönder" /
-  "Randevu al" seçeneği çıkar; hiç boş slot yoksa (M1–M3'teki gibi) sadece mesaj formu görünür.
-- Randevu, `book_slot()` Postgres fonksiyonu üzerinden atomik olarak alınır (slot satırını kilitleyip
-  aynı anda ikinci bir ziyaretçinin aynı saati almasını engeller), lead ve appointment kaydı bu
-  fonksiyon içinde birlikte oluşturulur, ve widget'ta "Randevunuz alındı: …" onay mesajı gösterilir.
-- Dashboard → **Randevular** bölümünde gelen randevular (saat, isim, iletişim, durum) listelenir.
+- Dashboard → **Randevu**: her widget için haftanın günlerini açık/kapalı işaretleyip başlangıç/bitiş
+  saati ve randevu süresi (30/45/60/90 dk) girersin — **bir kerelik ayar**, elle tek tek slot
+  eklemek gerekmez. Detay: [docs/milestones/M4_randevu_alma.md](docs/milestones/M4_randevu_alma.md).
+- Widget, `get_available_slots()` RPC'siyle o mesai saatleri içindeki (ve henüz onaylı bir
+  randevusu olmayan) tüm saatleri hesaplar; hiç açık gün yoksa (M1–M3'teki gibi) sadece mesaj
+  formu görünür.
+- Randevu, `book_slot()` Postgres fonksiyonu üzerinden atomik olarak alınır — artık kilitlenecek
+  fiziksel bir slot satırı yok, bunun yerine `appointments`'ta bir kısmi unique index aynı
+  saatin iki kez onaylanmasını engelliyor. Lead ve appointment kaydı aynı fonksiyon içinde
+  birlikte oluşturulur, widget'ta "Randevunuz alındı: …" onay mesajı gösterilir.
+- Dashboard → **Görüşme Talebi** bölümünde gelen randevular, ait oldukları lead ile birlikte
+  görünür (bkz. M6 bölümü).
 
 ## Lead skorlama (M6)
 
