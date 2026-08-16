@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 
 type Widget = {
   id: string
+  config: { templateName?: string } | null
   businesses: { name: string }
 }
 
@@ -19,7 +20,7 @@ export function WidgetsList() {
     // null business.
     supabase
       .from('widgets')
-      .select('id, businesses!inner(name)')
+      .select('id, config, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })
@@ -34,19 +35,26 @@ export function WidgetsList() {
   }
 
   return (
-    <section className="widgets-list">
-      <h2>Widget'larım</h2>
-      <ul>
-        {widgets.map((widget) => (
-          <li key={widget.id}>
-            {widget.businesses.name} —{' '}
-            <a href={`${WIDGET_APP_URL}/?widgetId=${widget.id}`} target="_blank" rel="noreferrer">
-              test formunu aç
-            </a>{' '}
-            <code>{widget.id}</code>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="panel tint-mint">
+      <div className="panel-head">
+        <h3>Widget Listesi</h3>
+      </div>
+      {widgets.map((widget) => (
+        <a
+          className="widget-row"
+          key={widget.id}
+          href={`${WIDGET_APP_URL}/?widgetId=${widget.id}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span className="widget-dot" />
+          <div className="widget-row-info">
+            <strong>{widget.businesses.name}</strong>
+            <span>test formunu aç ↗ · {widget.id}</span>
+          </div>
+          <span className="template-tag">{widget.config?.templateName ?? 'Özel'}</span>
+        </a>
+      ))}
+    </div>
   )
 }

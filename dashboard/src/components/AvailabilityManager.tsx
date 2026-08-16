@@ -14,15 +14,17 @@ type DayHours = {
   end_time: string
 }
 
-const DAYS: { value: number; label: string }[] = [
-  { value: 1, label: 'Pazartesi' },
-  { value: 2, label: 'Salı' },
-  { value: 3, label: 'Çarşamba' },
-  { value: 4, label: 'Perşembe' },
-  { value: 5, label: 'Cuma' },
-  { value: 6, label: 'Cumartesi' },
-  { value: 0, label: 'Pazar' },
+const DAYS: { value: number; label: string; tint: string }[] = [
+  { value: 1, label: 'Pazartesi', tint: 'tint-mint' },
+  { value: 2, label: 'Salı', tint: 'tint-blue' },
+  { value: 3, label: 'Çarşamba', tint: 'tint-peach' },
+  { value: 4, label: 'Perşembe', tint: 'tint-sage' },
+  { value: 5, label: 'Cuma', tint: 'tint-coral' },
+  { value: 6, label: 'Cumartesi', tint: 'tint-mint' },
+  { value: 0, label: 'Pazar', tint: 'tint-blue' },
 ]
+
+const PANEL_TINTS = ['tint-mint', 'tint-blue', 'tint-peach', 'tint-sage', 'tint-coral']
 
 const SLOT_DURATIONS = [30, 45, 60, 90]
 
@@ -39,7 +41,7 @@ function toInputTime(value: string) {
   return value.slice(0, 5)
 }
 
-function WidgetBusinessHours({ widget }: { widget: Widget }) {
+function WidgetBusinessHours({ widget, panelTint }: { widget: Widget; panelTint: string }) {
   const [hours, setHours] = useState<Record<number, DayHours>>(defaultHours())
   const [slotDuration, setSlotDuration] = useState(widget.slot_duration_minutes)
   const [status, setStatus] = useState<string | null>(null)
@@ -88,7 +90,7 @@ function WidgetBusinessHours({ widget }: { widget: Widget }) {
   }
 
   return (
-    <div className="availability-widget">
+    <div className={`panel availability-widget ${panelTint}`}>
       <h3>{widget.businesses.name}</h3>
 
       <label className="slot-duration-field">
@@ -106,7 +108,7 @@ function WidgetBusinessHours({ widget }: { widget: Widget }) {
         {DAYS.map((day) => {
           const dayHours = hours[day.value]
           return (
-            <li key={day.value}>
+            <li key={day.value} className={day.tint}>
               <label className="day-toggle">
                 <input
                   type="checkbox"
@@ -115,6 +117,7 @@ function WidgetBusinessHours({ widget }: { widget: Widget }) {
                 />
                 {day.label}
               </label>
+              {' '}
               <input
                 type="time"
                 value={dayHours.start_time}
@@ -165,9 +168,8 @@ export function AvailabilityManager() {
 
   return (
     <section className="availability-manager">
-      <h2>Randevu Uygunluğu</h2>
-      {widgets.map((widget) => (
-        <WidgetBusinessHours key={widget.id} widget={widget} />
+      {widgets.map((widget, i) => (
+        <WidgetBusinessHours key={widget.id} widget={widget} panelTint={PANEL_TINTS[i % PANEL_TINTS.length]} />
       ))}
     </section>
   )

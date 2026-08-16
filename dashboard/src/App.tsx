@@ -7,6 +7,7 @@ import { AppLayout } from './components/AppLayout'
 import { DashboardPage } from './pages/DashboardPage'
 import { LeadsPage } from './pages/LeadsPage'
 import { AppointmentsPage } from './pages/AppointmentsPage'
+import { WidgetSettingsPage } from './pages/WidgetSettingsPage'
 import './App.css'
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/gorusme-talebi" element={<LeadsPage />} />
         <Route path="/randevu" element={<AppointmentsPage />} />
+        <Route path="/widget-ayarlari" element={<WidgetSettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

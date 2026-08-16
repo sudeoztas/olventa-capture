@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Outlet } from 'react-router-dom'
-import { NavBar } from './NavBar'
+import { Sidebar } from './Sidebar'
 
 export function AppLayout({ session }: { session: Session | null }) {
   if (!session) {
@@ -8,9 +8,9 @@ export function AppLayout({ session }: { session: Session | null }) {
   }
 
   return (
-    <div className="dashboard">
-      <NavBar email={session.user.email} />
-      <main>
+    <div className="app-shell">
+      <Sidebar email={session.user.email} />
+      <main className="main">
         <Outlet />
       </main>
     </div>

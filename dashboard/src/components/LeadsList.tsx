@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { AVATAR_TINTS, initials } from '../lib/avatarTints'
 
 type Appointment = {
   id: string
@@ -92,6 +93,7 @@ export function LeadsList() {
   }
 
   return (
+    <div className="table-panel tint-coral">
     <table className="leads-table">
       <thead>
         <tr>
@@ -104,7 +106,7 @@ export function LeadsList() {
         </tr>
       </thead>
       <tbody>
-        {leads.map((lead) => {
+        {leads.map((lead, i) => {
           const expanded = expandedLeadId === lead.id
           return (
             <Fragment key={lead.id}>
@@ -112,7 +114,12 @@ export function LeadsList() {
                 className="lead-row"
                 onClick={() => setExpandedLeadId(expanded ? null : lead.id)}
               >
-                <td>{lead.name ?? '—'}</td>
+                <td>
+                  <div className="table-avatar">
+                    <div className={`avatar-chip ${AVATAR_TINTS[i % AVATAR_TINTS.length]}`}>{initials(lead.name)}</div>
+                    {lead.name ?? '—'}
+                  </div>
+                </td>
                 <td>{lead.contact ?? '—'}</td>
                 <td>{lead.message ?? '—'}</td>
                 <td>{scoreBadge(lead.score)}</td>
@@ -160,5 +167,6 @@ export function LeadsList() {
         })}
       </tbody>
     </table>
+    </div>
   )
 }

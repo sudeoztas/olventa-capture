@@ -3,7 +3,10 @@ import { LeadsList } from '../components/LeadsList'
 export function LeadsPage() {
   return (
     <>
-      <h1>Görüşme Talebi</h1>
+      <div className="page-head">
+        <span className="eyebrow">Görüşme Talebi</span>
+        <h1>Tüm Talepler</h1>
+      </div>
       <LeadsList />
     </>
   )

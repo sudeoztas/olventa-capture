@@ -67,7 +67,9 @@ function uniqueKey(base: string, existing: string[]): string {
   return `${base}_${n}`
 }
 
-function WidgetEditor({ widget, templates }: { widget: Widget; templates: SectorTemplate[] }) {
+const PANEL_TINTS = ['tint-blue', 'tint-coral', 'tint-sage', 'tint-peach', 'tint-mint']
+
+function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templates: SectorTemplate[]; panelTint: string }) {
   const [fields, setFields] = useState<TemplateField[]>(widget.config.fields ?? [])
   const [templateId, setTemplateId] = useState(widget.config.templateId ?? '')
   const [status, setStatus] = useState<string | null>(null)
@@ -139,7 +141,7 @@ function WidgetEditor({ widget, templates }: { widget: Widget; templates: Sector
   }
 
   return (
-    <div className="widget-template-editor">
+    <div className={`panel widget-template-editor ${panelTint}`}>
       <h3>{widget.businesses.name}</h3>
       <p className="template-current">
         Şu anki şablon: {widget.config.templateName ?? 'yok (varsayılan alanlar)'}
@@ -245,9 +247,8 @@ export function WidgetTemplateEditor() {
 
   return (
     <section className="widget-template-editor-section">
-      <h2>Widget Ayarları</h2>
-      {widgets.map((widget) => (
-        <WidgetEditor key={widget.id} widget={widget} templates={templates} />
+      {widgets.map((widget, i) => (
+        <WidgetEditor key={widget.id} widget={widget} templates={templates} panelTint={PANEL_TINTS[i % PANEL_TINTS.length]} />
       ))}
     </section>
   )
