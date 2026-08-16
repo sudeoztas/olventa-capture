@@ -60,15 +60,20 @@ body {
 .lead-form-wrapper {
   max-width: 380px;
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1.5rem 1.4rem;
   text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow-soft);
 }
 
 .lead-form-wrapper h2 {
-  margin: 0 0 0.9rem;
+  margin: 0 0 1.1rem;
   font-family: 'Sora', system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
   color: var(--ink-900);
 }
 
@@ -99,6 +104,15 @@ body {
   border: 1px solid rgba(185, 106, 78, 0.22);
   border-radius: 12px;
   resize: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lead-form input:focus,
+.lead-form textarea:focus,
+.lead-form select:focus {
+  outline: none;
+  border-color: var(--coral-deep);
+  background: rgba(243, 195, 178, 0.6);
 }
 
 .lead-form input::placeholder,
@@ -114,10 +128,15 @@ body {
   font-size: 0.85rem;
   padding: 0.7rem;
   border: none;
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.lead-form button[type='submit']:hover:not(:disabled) {
+  filter: brightness(1.06);
 }
 
 .lead-form button:disabled {
@@ -147,9 +166,13 @@ body {
   margin: 0;
 }
 
+.lead-form-wrapper > .widget-error,
+.lead-form-wrapper > .widget-success {
+  margin: 0;
+}
+
 .widget-success {
   font-family: 'Manrope', system-ui, sans-serif;
-  padding: 1.5rem 1.25rem;
   text-align: center;
   font-size: 0.95rem;
   color: var(--ink-900);

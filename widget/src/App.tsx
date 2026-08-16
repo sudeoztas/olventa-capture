@@ -242,17 +242,27 @@ function App() {
   }
 
   if (loadError) {
-    return <p className="widget-error">{loadError}</p>
+    return (
+      <div className="lead-form-wrapper">
+        <p className="widget-error">{loadError}</p>
+      </div>
+    )
   }
 
   if (confirmedSlotTime) {
     return (
-      <p className="widget-success">Randevunuz alındı: {formatSlot(confirmedSlotTime)}. Sizi bekliyoruz.</p>
+      <div className="lead-form-wrapper">
+        <p className="widget-success">Randevunuz alındı: {formatSlot(confirmedSlotTime)}. Sizi bekliyoruz.</p>
+      </div>
     )
   }
 
   if (contactPreferred) {
-    return <p className="widget-success">Teşekkürler, size en kısa sürede e-posta ile ulaşacağız.</p>
+    return (
+      <div className="lead-form-wrapper">
+        <p className="widget-success">Teşekkürler, size en kısa sürede e-posta ile ulaşacağız.</p>
+      </div>
+    )
   }
 
   if (formSubmitted && showAppointmentStep && hasSlots) {
@@ -318,7 +328,11 @@ function App() {
   }
 
   if (formSubmitted) {
-    return <p className="widget-success">Teşekkürler, en kısa sürede size dönüş yapacağız.</p>
+    return (
+      <div className="lead-form-wrapper">
+        <p className="widget-success">Teşekkürler, en kısa sürede size dönüş yapacağız.</p>
+      </div>
+    )
   }
 
   return (
