@@ -38,7 +38,7 @@
   --surface-mint: #DAEBE3;
   --sidebar: #657166;
   --sidebar-fg: #EEF2EA;
-  --sidebar-fg-dim: #B9C4B4;
+  --sidebar-fg-dim: #D3DECC;
   --sidebar-active: #4E5A50;
 
   --ink-900: #333B32;
@@ -208,7 +208,7 @@ h1, h2, h3, h4 {
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.nav-item svg { flex: none; opacity: 0.85; }
+.nav-item svg { flex: none; opacity: 1; }
 
 .nav-item.active,
 .nav-item:hover {

@@ -21,33 +21,33 @@ export function Sidebar({ email }: { email: string | undefined }) {
       <nav className="nav">
         <NavLink to="/" end className={navLinkClass}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <rect x="2" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.6" />
-            <rect x="10" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.6" />
-            <rect x="2" y="10" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.6" />
-            <rect x="10" y="10" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.6" />
+            <rect x="2" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
+            <rect x="10" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
+            <rect x="2" y="10" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
+            <rect x="10" y="10" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
           </svg>
           <span className="icon-tooltip">Genel Bakış</span>
         </NavLink>
         <NavLink to="/gorusme-talebi" className={navLinkClass}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <path d="M3 4.5h12M3 9h12M3 13.5h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M3 4.5h12M3 9h12M3 13.5h7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
           <span className="icon-tooltip">Görüşme Talebi</span>
         </NavLink>
         <NavLink to="/randevu" className={navLinkClass}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <rect x="2.5" y="3.5" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M2.5 7.5h13M6 2v3M12 2v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <rect x="2.5" y="3.5" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M2.5 7.5h13M6 2v3M12 2v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
           <span className="icon-tooltip">Randevu</span>
         </NavLink>
         <NavLink to="/widget-ayarlari" className={navLinkClass}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <circle cx="9" cy="9" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="9" cy="9" r="2.6" stroke="currentColor" strokeWidth="1.8" />
             <path
               d="M9 2.6v1.7M9 13.7v1.7M15.4 9h-1.7M4.3 9H2.6M13.2 4.8l-1.2 1.2M6 12l-1.2 1.2M13.2 13.2 12 12M6 6 4.8 4.8"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.8"
               strokeLinecap="round"
             />
           </svg>
