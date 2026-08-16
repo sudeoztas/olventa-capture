@@ -183,23 +183,24 @@ h1, h2, h3, h4 {
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.sidebar-motif {
+.sidebar-frag {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   color: var(--sidebar-fg);
-  opacity: 0.24;
+  opacity: 0.4;
   pointer-events: none;
-  overflow: hidden;
+  z-index: -1;
 }
-.sidebar-motif svg { width: 72px; height: auto; }
+
+.sidebar-frag-brand { top: -8px; left: -6px; opacity: 0.55; }
+.sidebar-frag-right { left: 34px; top: 50%; transform: translateY(-50%) rotate(-6deg); }
+.sidebar-frag-left { right: 34px; top: 50%; transform: translateY(-50%) rotate(6deg); }
+.sidebar-frag-avatar { left: -20px; top: -6px; opacity: 0.4; }
 
 .nav {
   display: flex;

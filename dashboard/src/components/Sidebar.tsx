@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useBusinessContext } from '../lib/BusinessContext'
-import { sectorMotif } from '../lib/sectorMotifs'
+import { sectorMotifFragments } from '../lib/sectorMotifs'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return 'nav-item' + (isActive ? ' active' : '')
@@ -10,12 +10,12 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 export function Sidebar({ email }: { email: string | undefined }) {
   const initials = (email ?? '?').slice(0, 2).toUpperCase()
   const { selectedBusiness } = useBusinessContext()
-  const motif = sectorMotif(selectedBusiness?.templateName)
+  const [fragA, fragB, fragC] = sectorMotifFragments(selectedBusiness?.templateName)
 
   return (
     <aside className="sidebar">
-      {motif && <div className="sidebar-motif">{motif}</div>}
       <div className="brand">
+        {fragA && <div className="sidebar-frag sidebar-frag-brand">{fragA}</div>}
         <svg className="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none">
           <circle cx="11" cy="11" r="7" fill="#99CDD8" opacity="0.92" />
           <circle cx="19" cy="11" r="7" fill="#F3C3B2" opacity="0.92" />
@@ -25,6 +25,7 @@ export function Sidebar({ email }: { email: string | undefined }) {
 
       <nav className="nav">
         <NavLink to="/" end className={navLinkClass}>
+          {fragB && <div className="sidebar-frag sidebar-frag-right">{fragB}</div>}
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <rect x="2" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
             <rect x="10" y="2" width="6" height="6" rx="2" stroke="currentColor" strokeWidth="1.8" />
@@ -40,6 +41,7 @@ export function Sidebar({ email }: { email: string | undefined }) {
           <span className="icon-tooltip">Görüşme Talebi</span>
         </NavLink>
         <NavLink to="/randevu" className={navLinkClass}>
+          {fragA && <div className="sidebar-frag sidebar-frag-left">{fragA}</div>}
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <rect x="2.5" y="3.5" width="13" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
             <path d="M2.5 7.5h13M6 2v3M12 2v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -47,6 +49,7 @@ export function Sidebar({ email }: { email: string | undefined }) {
           <span className="icon-tooltip">Randevu</span>
         </NavLink>
         <NavLink to="/widget-ayarlari" className={navLinkClass}>
+          {fragB && <div className="sidebar-frag sidebar-frag-right">{fragB}</div>}
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
             <circle cx="9" cy="9" r="2.6" stroke="currentColor" strokeWidth="1.8" />
             <path
@@ -61,6 +64,7 @@ export function Sidebar({ email }: { email: string | undefined }) {
       </nav>
 
       <button type="button" className="sidebar-foot" onClick={() => supabase.auth.signOut()}>
+        {fragC && <div className="sidebar-frag sidebar-frag-avatar">{fragC}</div>}
         <div className="avatar-chip">{initials}</div>
         <div className="icon-tooltip sidebar-foot-tooltip">
           <strong>Çıkış yap</strong>
