@@ -380,6 +380,27 @@ h1, h2, h3, h4 {
 .grid-2 { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; align-items: start; }
 @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
 
+/* ---------- Recent requests table (Genel Bakış) ---------- */
+
+.recent-table-panel { background: rgba(207, 214, 196, 0.32); border: 1px solid rgba(72, 84, 63, 0.16); border-radius: 22px; padding: 22px 24px 18px; }
+.recent-table { width: 100%; border-collapse: collapse; text-align: left; }
+.recent-table th { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-400); padding: 8px 10px; }
+.recent-table td { padding: 12px 10px; border-top: 1px solid rgba(72, 84, 63, 0.14); font-size: 13.5px; vertical-align: middle; }
+.recent-table tr.lead-row-clickable { cursor: pointer; transition: background 0.15s ease; }
+.recent-table tr.lead-row-clickable:hover { background: rgba(255, 255, 255, 0.4); }
+.recent-table .name-cell { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+
+.appt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.appt-chip .appt-dot { width: 6px; height: 6px; border-radius: 50%; }
+.appt-chip.appt-confirmed { background: var(--good-soft); color: var(--good); }
+.appt-chip.appt-confirmed .appt-dot { background: var(--good); }
+.appt-chip.appt-wants { background: var(--warn-soft); color: var(--warn); }
+.appt-chip.appt-wants .appt-dot { background: var(--warn); }
+.appt-chip.appt-none { background: rgba(72, 84, 63, 0.12); color: var(--ink-400); }
+.appt-chip.appt-none .appt-dot { background: var(--ink-400); }
+
+.recent-table-foot { text-align: center; font-size: 12px; color: var(--ink-400); padding: 12px 0 4px; }
+
 /* ---------- Hero row (Genel Bakış) ---------- */
 
 .hero-row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; }

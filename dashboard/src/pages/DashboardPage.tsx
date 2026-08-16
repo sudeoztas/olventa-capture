@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { AVATAR_TINTS, initials } from '../lib/avatarTints'
 
@@ -17,6 +17,16 @@ type TopLead = {
   name: string | null
   message: string | null
   score: number | null
+}
+
+type RecentLead = {
+  id: string
+  name: string | null
+  message: string | null
+  score: number | null
+  created_at: string
+  contact_preference: string | null
+  appointments: { slot_time: string; status: string }[] | null
 }
 
 type Widget = {
@@ -52,12 +62,47 @@ function scoreBadgeClass(score: number | null) {
   return 'score-low'
 }
 
+function formatShortDate(iso: string) {
+  return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+}
+
+function appointmentChip(lead: RecentLead) {
+  const confirmed = lead.appointments?.find((a) => a.status === 'confirmed')
+  if (confirmed) {
+    const when = new Date(confirmed.slot_time).toLocaleString('tr-TR', {
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    return (
+      <span className="appt-chip appt-confirmed">
+        <span className="appt-dot" /> {when}
+      </span>
+    )
+  }
+  if (lead.contact_preference === 'direct_contact') {
+    return (
+      <span className="appt-chip appt-wants">
+        <span className="appt-dot" /> İletişim istiyor
+      </span>
+    )
+  }
+  return (
+    <span className="appt-chip appt-none">
+      <span className="appt-dot" /> —
+    </span>
+  )
+}
+
 export function DashboardPage() {
   const [weekLeads, setWeekLeads] = useState<LeadWithAppt[] | null>(null)
   const [avgScore, setAvgScore] = useState<number | null>(null)
   const [weekAppointmentDays, setWeekAppointmentDays] = useState<number[] | null>(null)
   const [topLeads, setTopLeads] = useState<TopLead[] | null>(null)
   const [widgets, setWidgets] = useState<Widget[] | null>(null)
+  const [recentLeads, setRecentLeads] = useState<RecentLead[] | null>(null)
+  const navigate = useNavigate()
 
   useEffect(() => {
     const weekStart = startOfWeek(new Date())
@@ -113,6 +158,16 @@ export function DashboardPage() {
       .select('id, config, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
+      })
+
+    supabase
+      .from('leads')
+      .select('id, name, message, score, created_at, contact_preference, appointments(slot_time, status)')
+      .order('created_at', { ascending: false })
+      .limit(4)
+      .then(({ data, error }) => {
+        if (error || !data) return
+        setRecentLeads(data as unknown as RecentLead[])
       })
   }, [])
 
@@ -273,6 +328,57 @@ export function DashboardPage() {
             ))
           )}
         </div>
+      </div>
+
+      <div className="recent-table-panel">
+        <div className="panel-head">
+          <h3>Son Talepler</h3>
+          <Link className="link" to="/gorusme-talebi">
+            Görüşme Talebi'ne git
+          </Link>
+        </div>
+        {recentLeads === null ? (
+          <p>Yükleniyor…</p>
+        ) : recentLeads.length === 0 ? (
+          <p>Henüz talep yok.</p>
+        ) : (
+          <>
+            <table className="recent-table">
+              <thead>
+                <tr>
+                  <th>İsim</th>
+                  <th>Mesaj</th>
+                  <th>Puan</th>
+                  <th>Randevu</th>
+                  <th>Tarih</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentLeads.map((lead, i) => (
+                  <tr
+                    key={lead.id}
+                    className="lead-row-clickable"
+                    onClick={() => navigate('/gorusme-talebi')}
+                  >
+                    <td>
+                      <div className="name-cell">
+                        <div className={`avatar-chip ${AVATAR_TINTS[i % AVATAR_TINTS.length]}`}>{initials(lead.name)}</div>
+                        {lead.name ?? '—'}
+                      </div>
+                    </td>
+                    <td>{lead.message ?? '—'}</td>
+                    <td>
+                      <span className={`score-badge ${scoreBadgeClass(lead.score)}`}>{lead.score ?? '—'}</span>
+                    </td>
+                    <td>{appointmentChip(lead)}</td>
+                    <td>{formatShortDate(lead.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="recent-table-foot">Satıra tıklayınca Görüşme Talebi sayfasına gider.</p>
+          </>
+        )}
       </div>
     </>
   )
