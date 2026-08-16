@@ -110,6 +110,20 @@ function OptionsChipEditor({ options, onChange }: { options: string[]; onChange:
 
 function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templates: SectorTemplate[]; panelTint: string }) {
   const [fields, setFields] = useState<TemplateField[]>(widget.config.fields ?? [])
+  // Everything in config besides `fields` (title/submitLabel/templateId/
+  // templateName) — tracked locally too, and NOT read off the `widget`
+  // prop in saveFields(), because that prop is a stale snapshot from
+  // whenever the parent list was fetched. Without this, applying a
+  // template updates the DB correctly but only patches local `fields`;
+  // a subsequent "Değişiklikleri kaydet" would then read the OLD title/
+  // submitLabel back off the stale prop and silently overwrite the DB
+  // with a config that mixes the old title with the new fields.
+  const [configExtra, setConfigExtra] = useState<Omit<WidgetConfig, 'fields'>>({
+    title: widget.config.title,
+    submitLabel: widget.config.submitLabel,
+    templateId: widget.config.templateId,
+    templateName: widget.config.templateName,
+  })
   const [templateId, setTemplateId] = useState(widget.config.templateId ?? '')
   const [status, setStatus] = useState<string | null>(null)
 
@@ -135,12 +149,18 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
     }
 
     setFields(template.fields.fields)
+    setConfigExtra({
+      title: template.fields.title,
+      submitLabel: template.fields.submitLabel,
+      templateId: template.id,
+      templateName: template.name,
+    })
     setStatus('Şablon uygulandı.')
   }
 
   async function saveFields() {
     const newConfig: WidgetConfig = {
-      ...widget.config,
+      ...configExtra,
       fields,
     }
 
@@ -181,14 +201,14 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
     setNewOptions([])
   }
 
-  const motif = sectorMotif(widget.config.templateName)
+  const motif = sectorMotif(configExtra.templateName)
 
   return (
     <div className={`panel widget-template-editor ${panelTint}`}>
       {motif && <div className="panel-motif">{motif}</div>}
       <h3>{widget.businesses.name}</h3>
       <p className="template-current">
-        Şu anki şablon: {widget.config.templateName ?? 'yok (varsayılan alanlar)'}
+        Şu anki şablon: {configExtra.templateName ?? 'yok (varsayılan alanlar)'}
       </p>
 
       <div className="template-picker">
