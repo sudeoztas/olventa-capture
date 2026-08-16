@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabaseClient'
 type SectorTemplate = { id: string; name: string }
 
 export function BusinessSwitcher() {
-  const { businesses, selectedBusinessId, setSelectedBusinessId, selectedBusiness, createBusiness } =
+  const { businesses, selectedBusinessId, setSelectedBusinessId, selectedBusiness, createBusiness, deleteBusiness } =
     useBusinessContext()
   const [open, setOpen] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -14,6 +14,8 @@ export function BusinessSwitcher() {
   const [newTemplateId, setNewTemplateId] = useState('')
   const [status, setStatus] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function BusinessSwitcher() {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setOpen(false)
         setAdding(false)
+        setConfirmDeleteId(null)
       }
     }
     document.addEventListener('mousedown', onClickOutside)
@@ -55,6 +58,14 @@ export function BusinessSwitcher() {
     setOpen(false)
   }
 
+  async function handleDelete(businessId: string) {
+    setDeleting(true)
+    const error = await deleteBusiness(businessId)
+    setDeleting(false)
+    setConfirmDeleteId(null)
+    if (error) setStatus(error)
+  }
+
   const initials = (selectedBusiness?.name ?? 'Tüm İşletmeler').slice(0, 2).toUpperCase()
 
   return (
@@ -78,20 +89,56 @@ export function BusinessSwitcher() {
               >
                 Tüm İşletmeler
               </button>
-              {businesses.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={'business-switcher-item' + (selectedBusinessId === b.id ? ' active' : '')}
-                  onClick={() => {
-                    setSelectedBusinessId(b.id)
-                    setOpen(false)
-                  }}
-                >
-                  {b.name}
-                  {b.templateName && <span className="business-switcher-sector">{b.templateName}</span>}
-                </button>
-              ))}
+              {businesses.map((b) =>
+                confirmDeleteId === b.id ? (
+                  <div key={b.id} className="business-switcher-confirm">
+                    <span>"{b.name}" silinsin mi? Tüm talepleri ve randevuları da silinir.</span>
+                    <div className="business-switcher-confirm-actions">
+                      <button type="button" className="business-switcher-cancel" onClick={() => setConfirmDeleteId(null)}>
+                        Vazgeç
+                      </button>
+                      <button
+                        type="button"
+                        className="business-switcher-delete-confirm"
+                        disabled={deleting}
+                        onClick={() => handleDelete(b.id)}
+                      >
+                        {deleting ? 'Siliniyor…' : 'Sil'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div key={b.id} className="business-switcher-row">
+                    <button
+                      type="button"
+                      className={'business-switcher-item' + (selectedBusinessId === b.id ? ' active' : '')}
+                      onClick={() => {
+                        setSelectedBusinessId(b.id)
+                        setOpen(false)
+                      }}
+                    >
+                      {b.name}
+                      {b.templateName && <span className="business-switcher-sector">{b.templateName}</span>}
+                    </button>
+                    <button
+                      type="button"
+                      className="business-switcher-delete"
+                      title="İşletmeyi sil"
+                      onClick={() => setConfirmDeleteId(b.id)}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path
+                          d="M2.5 3.5h9M5.5 3.5V2a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1.5M3.5 3.5v8a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-8M5.7 6.2v3.6M8.3 6.2v3.6"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                ),
+              )}
               <div className="business-switcher-divider" />
               <button type="button" className="business-switcher-add" onClick={() => setAdding(true)}>
                 + Yeni İşletme Ekle

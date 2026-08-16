@@ -15,6 +15,7 @@ type BusinessContextValue = {
   setSelectedBusinessId: (id: string | null) => void
   selectedBusiness: BusinessOption | null
   createBusiness: (name: string, templateId: string | null) => Promise<string | null>
+  deleteBusiness: (businessId: string) => Promise<string | null>
 }
 
 const BusinessContext = createContext<BusinessContextValue | null>(null)
@@ -90,11 +91,23 @@ export function BusinessProvider({ children }: { children: ReactNode }) {
     return null
   }
 
+  async function deleteBusiness(businessId: string) {
+    // cascades to that business's widgets, and from there to its leads/appointments.
+    const { error } = await supabase.from('businesses').delete().eq('id', businessId)
+    if (error) return 'İşletme silinemedi.'
+
+    if (selectedBusinessId === businessId) {
+      setSelectedBusinessId(null)
+    }
+    await fetchBusinesses()
+    return null
+  }
+
   const selectedBusiness = businesses?.find((b) => b.id === selectedBusinessId) ?? null
 
   return (
     <BusinessContext.Provider
-      value={{ businesses, selectedBusinessId, setSelectedBusinessId, selectedBusiness, createBusiness }}
+      value={{ businesses, selectedBusinessId, setSelectedBusinessId, selectedBusiness, createBusiness, deleteBusiness }}
     >
       {children}
     </BusinessContext.Provider>

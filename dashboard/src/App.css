@@ -389,6 +389,48 @@ h1, h2, h3, h4 {
 .business-switcher-item.active { background: var(--accent-soft); }
 .business-switcher-sector { font-size: 11px; font-weight: 500; color: var(--ink-400); }
 
+.business-switcher-row { display: flex; align-items: stretch; gap: 2px; }
+.business-switcher-row .business-switcher-item { flex: 1; }
+
+.business-switcher-delete {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  color: var(--ink-400);
+  cursor: pointer;
+}
+.business-switcher-delete:hover { background: var(--critical-soft); color: var(--critical); }
+
+.business-switcher-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--critical-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+.business-switcher-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.business-switcher-delete-confirm {
+  border: none;
+  border-radius: 999px;
+  background: var(--critical);
+  color: #fff;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.business-switcher-delete-confirm:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .business-switcher-divider { height: 1px; background: var(--border); margin: 4px 2px; }
 
 .business-switcher-add {
