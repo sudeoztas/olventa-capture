@@ -464,9 +464,23 @@ a.widget-row { cursor: pointer; transition: background 0.15s ease; }
 a.widget-row:hover { background: var(--surface-mint); }
 .widget-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; box-shadow: 0 0 0 3px var(--good-soft); }
 .widget-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.widget-row-info strong,
+.widget-row-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .widget-row-info strong { font-size: 13px; font-weight: 700; }
 .widget-row-info span { font-size: 11.5px; color: var(--ink-400); }
-.template-tag { flex: none; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--surface-mint); color: var(--ink-600); }
+.template-tag {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-mint);
+  color: var(--ink-600);
+}
 
 /* ---------- Leads table ---------- */
 
@@ -515,8 +529,17 @@ a.widget-row:hover { background: var(--surface-mint); }
 .availability-manager { display: flex; flex-direction: column; gap: 18px; }
 .widget-template-editor-section { display: flex; flex-direction: column; gap: 18px; }
 
-.availability-widget { border-radius: 22px; padding: 1.1rem 1.2rem 1.3rem; }
+.availability-widget { position: relative; overflow: hidden; border-radius: 22px; padding: 1.1rem 1.2rem 1.3rem; }
 .availability-widget h3 { margin: 0 0 0.75rem; font-size: 15px; }
+
+.panel-motif {
+  position: absolute;
+  right: -14px;
+  bottom: -14px;
+  color: var(--ink-900);
+  opacity: 0.1;
+  pointer-events: none;
+}
 
 .slot-duration-field { display: flex; align-items: center; gap: 0.5rem; font-size: 13px; font-weight: 700; color: var(--ink-600); margin-bottom: 0.75rem; }
 .slot-duration-field select { font-family: 'Manrope', system-ui, sans-serif; font-size: 13px; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--ink-900); }
@@ -546,7 +569,7 @@ a.widget-row:hover { background: var(--surface-mint); }
   cursor: pointer;
 }
 
-.widget-template-editor { border-radius: 22px; padding: 1.1rem 1.2rem 1.3rem; }
+.widget-template-editor { position: relative; overflow: hidden; border-radius: 22px; padding: 1.1rem 1.2rem 1.3rem; }
 .widget-template-editor h3 { margin: 0 0 0.25rem; font-size: 15px; }
 .template-current { margin: 0 0 0.75rem; font-size: 12.5px; color: var(--ink-600); }
 

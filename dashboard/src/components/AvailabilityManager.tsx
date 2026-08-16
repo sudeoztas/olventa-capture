@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { sectorMotif } from '../lib/sectorMotifs'
 
 type Widget = {
   id: string
   slot_duration_minutes: number
+  config: { templateName?: string } | null
   businesses: { name: string }
 }
 
@@ -89,8 +91,11 @@ function WidgetBusinessHours({ widget, panelTint }: { widget: Widget; panelTint:
     setStatus(hoursError || widgetError ? 'Kaydedilemedi, tekrar dene.' : 'Kaydedildi.')
   }
 
+  const motif = sectorMotif(widget.config?.templateName)
+
   return (
     <div className={`panel availability-widget ${panelTint}`}>
+      {motif && <div className="panel-motif">{motif}</div>}
       <h3>{widget.businesses.name}</h3>
 
       <label className="slot-duration-field">
@@ -156,7 +161,7 @@ export function AvailabilityManager() {
     // null business.
     supabase
       .from('widgets')
-      .select('id, slot_duration_minutes, businesses!inner(name)')
+      .select('id, slot_duration_minutes, config, businesses!inner(name)')
       .then(({ data }) => {
         setWidgets((data as unknown as Widget[] | null) ?? [])
       })

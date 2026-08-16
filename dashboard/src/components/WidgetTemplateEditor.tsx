@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { sectorMotif } from '../lib/sectorMotifs'
 
 type FieldType = 'text' | 'textarea' | 'select'
 
@@ -140,8 +141,11 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
     setNewOptions('')
   }
 
+  const motif = sectorMotif(widget.config.templateName)
+
   return (
     <div className={`panel widget-template-editor ${panelTint}`}>
+      {motif && <div className="panel-motif">{motif}</div>}
       <h3>{widget.businesses.name}</h3>
       <p className="template-current">
         Şu anki şablon: {widget.config.templateName ?? 'yok (varsayılan alanlar)'}
