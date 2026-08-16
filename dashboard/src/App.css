@@ -388,6 +388,58 @@ h1, h2, h3, h4 {
 .business-switcher-item.active { background: var(--accent-soft); }
 .business-switcher-sector { font-size: 11px; font-weight: 500; color: var(--ink-400); }
 
+.business-switcher-divider { height: 1px; background: var(--border); margin: 4px 2px; }
+
+.business-switcher-add {
+  text-align: left;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.business-switcher-add:hover { background: var(--surface-mint); }
+
+.business-switcher-form { display: flex; flex-direction: column; gap: 8px; padding: 6px 4px 4px; }
+.business-switcher-form input,
+.business-switcher-form select {
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-900);
+}
+.business-switcher-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.business-switcher-cancel {
+  border: none;
+  background: none;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-400);
+  cursor: pointer;
+  padding: 6px 10px;
+}
+.business-switcher-submit {
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.business-switcher-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.business-switcher-status { font-size: 12px; color: var(--critical); margin: 2px 4px 0; }
+
 .btn-ghost {
   border: 1px solid var(--border);
   background: transparent;
