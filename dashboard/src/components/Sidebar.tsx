@@ -1,5 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { useBusinessContext } from '../lib/BusinessContext'
+import { sectorMotif } from '../lib/sectorMotifs'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return 'nav-item' + (isActive ? ' active' : '')
@@ -7,9 +9,12 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 
 export function Sidebar({ email }: { email: string | undefined }) {
   const initials = (email ?? '?').slice(0, 2).toUpperCase()
+  const { selectedBusiness } = useBusinessContext()
+  const motif = sectorMotif(selectedBusiness?.templateName)
 
   return (
     <aside className="sidebar">
+      {motif && <div className="sidebar-motif">{motif}</div>}
       <div className="brand">
         <svg className="brand-mark" width="28" height="28" viewBox="0 0 30 30" fill="none">
           <circle cx="11" cy="11" r="7" fill="#99CDD8" opacity="0.92" />

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { AVATAR_TINTS, initials } from '../lib/avatarTints'
+import { useBusinessContext } from '../lib/BusinessContext'
+import { sectorMotif } from '../lib/sectorMotifs'
 
 type LeadWithAppt = {
   id: string
@@ -103,73 +105,82 @@ export function DashboardPage() {
   const [widgets, setWidgets] = useState<Widget[] | null>(null)
   const [recentLeads, setRecentLeads] = useState<RecentLead[] | null>(null)
   const navigate = useNavigate()
+  const { selectedBusiness } = useBusinessContext()
+  const widgetIds = selectedBusiness?.widgetIds ?? null
 
   useEffect(() => {
     const weekStart = startOfWeek(new Date())
     const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000)
 
-    supabase
+    let weekLeadsQuery = supabase
       .from('leads')
       .select('id, name, message, score, created_at, appointments(status)')
       .gte('created_at', weekStart.toISOString())
       .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error || !data) return
-        setWeekLeads(data as unknown as LeadWithAppt[])
-      })
+    if (widgetIds) weekLeadsQuery = weekLeadsQuery.in('widget_id', widgetIds)
+    weekLeadsQuery.then(({ data, error }) => {
+      if (error || !data) return
+      setWeekLeads(data as unknown as LeadWithAppt[])
+    })
 
     const scoreWindowStart = new Date()
     scoreWindowStart.setDate(scoreWindowStart.getDate() - 30)
-    supabase
+    let avgScoreQuery = supabase
       .from('leads')
       .select('score')
       .not('score', 'is', null)
       .gte('created_at', scoreWindowStart.toISOString())
-      .then(({ data, error }) => {
-        if (error || !data || data.length === 0) return
-        const avg = data.reduce((sum, row) => sum + (row.score ?? 0), 0) / data.length
-        setAvgScore(Math.round(avg))
-      })
+    if (widgetIds) avgScoreQuery = avgScoreQuery.in('widget_id', widgetIds)
+    avgScoreQuery.then(({ data, error }) => {
+      if (error || !data || data.length === 0) {
+        setAvgScore(null)
+        return
+      }
+      const avg = data.reduce((sum, row) => sum + (row.score ?? 0), 0) / data.length
+      setAvgScore(Math.round(avg))
+    })
 
-    supabase
+    let weekApptsQuery = supabase
       .from('appointments')
       .select('slot_time')
       .eq('status', 'confirmed')
       .gte('slot_time', weekStart.toISOString())
       .lt('slot_time', weekEnd.toISOString())
-      .then(({ data, error }) => {
-        if (error || !data) return
-        setWeekAppointmentDays(data.map((row) => new Date(row.slot_time).getDay()))
-      })
+    if (widgetIds) weekApptsQuery = weekApptsQuery.in('widget_id', widgetIds)
+    weekApptsQuery.then(({ data, error }) => {
+      if (error || !data) return
+      setWeekAppointmentDays(data.map((row) => new Date(row.slot_time).getDay()))
+    })
 
-    supabase
+    let topLeadsQuery = supabase
       .from('leads')
       .select('id, name, message, score')
       .not('score', 'is', null)
       .order('score', { ascending: false })
       .limit(3)
-      .then(({ data, error }) => {
-        if (error || !data) return
-        setTopLeads(data)
-      })
+    if (widgetIds) topLeadsQuery = topLeadsQuery.in('widget_id', widgetIds)
+    topLeadsQuery.then(({ data, error }) => {
+      if (error || !data) return
+      setTopLeads(data)
+    })
 
-    supabase
-      .from('widgets')
-      .select('id, config, businesses!inner(name)')
-      .then(({ data }) => {
-        setWidgets((data as unknown as Widget[] | null) ?? [])
-      })
+    let widgetsQuery = supabase.from('widgets').select('id, config, businesses!inner(name)')
+    if (widgetIds) widgetsQuery = widgetsQuery.in('id', widgetIds)
+    widgetsQuery.then(({ data }) => {
+      setWidgets((data as unknown as Widget[] | null) ?? [])
+    })
 
-    supabase
+    let recentLeadsQuery = supabase
       .from('leads')
       .select('id, name, message, score, created_at, contact_preference, appointments(slot_time, status)')
       .order('created_at', { ascending: false })
       .limit(4)
-      .then(({ data, error }) => {
-        if (error || !data) return
-        setRecentLeads(data as unknown as RecentLead[])
-      })
-  }, [])
+    if (widgetIds) recentLeadsQuery = recentLeadsQuery.in('widget_id', widgetIds)
+    recentLeadsQuery.then(({ data, error }) => {
+      if (error || !data) return
+      setRecentLeads(data as unknown as RecentLead[])
+    })
+  }, [widgetIds?.join(',')])
 
   const todayKey = new Date().toDateString()
   const todayCount = weekLeads?.filter((lead) => new Date(lead.created_at).toDateString() === todayKey).length ?? 0
@@ -195,6 +206,9 @@ export function DashboardPage() {
 
       <div className="hero-row">
         <div className="card hero-card">
+          {sectorMotif(selectedBusiness?.templateName) && (
+            <div className="panel-motif hero-motif">{sectorMotif(selectedBusiness?.templateName)}</div>
+          )}
           <div className="hero-top">
             <div>
               <div className="hero-label">Bu hafta gelen talepler</div>

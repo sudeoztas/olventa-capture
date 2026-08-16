@@ -188,6 +188,19 @@ h1, h2, h3, h4 {
   justify-content: center;
 }
 
+.sidebar-motif {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sidebar-fg);
+  opacity: 0.07;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sidebar-motif svg { width: 56px; height: auto; }
+
 .nav {
   display: flex;
   flex-direction: column;
@@ -320,18 +333,60 @@ h1, h2, h3, h4 {
   flex-wrap: wrap;
 }
 
+.business-switcher { position: relative; }
+
 .business-pill {
   display: flex;
   align-items: center;
   gap: 8px;
   background: var(--surface-mint);
+  border: none;
   border-radius: 999px;
   padding: 6px 14px 6px 6px;
+  font-family: 'Manrope', system-ui, sans-serif;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--ink-900);
+  cursor: pointer;
 }
 
 .business-pill .avatar-chip { width: 26px; height: 26px; font-size: 11px; background: var(--accent-soft); color: #17383F; }
+.business-pill-caret { font-size: 10px; opacity: 0.55; margin-left: 2px; }
+
+.business-switcher-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.business-switcher-item {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-900);
+  cursor: pointer;
+}
+.business-switcher-item:hover { background: var(--surface-mint); }
+.business-switcher-item.active { background: var(--accent-soft); }
+.business-switcher-sector { font-size: 11px; font-weight: 500; color: var(--ink-400); }
 
 .btn-ghost {
   border: 1px solid var(--border);
@@ -419,6 +474,8 @@ h1, h2, h3, h4 {
   overflow: hidden;
   min-height: 200px;
 }
+
+.hero-motif { right: -20px; bottom: -20px; opacity: 0.16; transform: scale(1.4); }
 
 .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .hero-label { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.85; }
