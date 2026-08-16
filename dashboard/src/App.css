@@ -195,11 +195,11 @@ h1, h2, h3, h4 {
   align-items: center;
   justify-content: center;
   color: var(--sidebar-fg);
-  opacity: 0.07;
+  opacity: 0.24;
   pointer-events: none;
   overflow: hidden;
 }
-.sidebar-motif svg { width: 56px; height: auto; }
+.sidebar-motif svg { width: 72px; height: auto; }
 
 .nav {
   display: flex;
