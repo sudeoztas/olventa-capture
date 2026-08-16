@@ -791,14 +791,47 @@ a.widget-row:hover { background: var(--surface-mint); }
   flex: 1;
 }
 
-.field-options-input {
+.options-chip-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.option-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface-mint);
+  color: var(--ink-900);
+  font-family: 'Manrope', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+}
+.option-chip button {
+  border: none;
+  background: none;
+  color: var(--ink-400);
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.option-chip-input {
+  flex: 1;
+  min-width: 90px;
+  border: none;
+  outline: none;
+  background: none;
   font-family: 'Manrope', system-ui, sans-serif;
   font-size: 12.5px;
-  padding: 0.35rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink-600);
+  color: var(--ink-900);
+  padding: 4px 2px;
 }
 
 .field-type-badge { font-size: 11px; font-weight: 700; color: var(--ink-600); background: var(--surface-mint); padding: 0.15rem 0.5rem; border-radius: 999px; }
@@ -817,6 +850,7 @@ a.widget-row:hover { background: var(--surface-mint); }
 }
 
 .add-field-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.add-field-form .options-chip-editor { flex-basis: 100%; }
 .add-field-form input, .add-field-form select {
   font-family: 'Manrope', system-ui, sans-serif;
   font-size: 13px;

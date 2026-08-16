@@ -70,6 +70,44 @@ function uniqueKey(base: string, existing: string[]): string {
 
 const PANEL_TINTS = ['tint-blue', 'tint-coral', 'tint-sage', 'tint-peach', 'tint-mint']
 
+function OptionsChipEditor({ options, onChange }: { options: string[]; onChange: (next: string[]) => void }) {
+  const [draft, setDraft] = useState('')
+
+  function commit() {
+    const trimmed = draft.trim()
+    if (trimmed && !options.includes(trimmed)) {
+      onChange([...options, trimmed])
+    }
+    setDraft('')
+  }
+
+  return (
+    <div className="options-chip-editor">
+      {options.map((opt) => (
+        <span key={opt} className="option-chip">
+          {opt}
+          <button type="button" onClick={() => onChange(options.filter((o) => o !== opt))}>
+            ×
+          </button>
+        </span>
+      ))}
+      <input
+        className="option-chip-input"
+        placeholder={options.length === 0 ? 'Seçenek yazıp Enter’a bas' : 'Ekle…'}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault()
+            commit()
+          }
+        }}
+        onBlur={commit}
+      />
+    </div>
+  )
+}
+
 function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templates: SectorTemplate[]; panelTint: string }) {
   const [fields, setFields] = useState<TemplateField[]>(widget.config.fields ?? [])
   const [templateId, setTemplateId] = useState(widget.config.templateId ?? '')
@@ -77,7 +115,7 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
 
   const [newLabel, setNewLabel] = useState('')
   const [newType, setNewType] = useState<FieldType>('text')
-  const [newOptions, setNewOptions] = useState('')
+  const [newOptions, setNewOptions] = useState<string[]>([])
 
   async function applyTemplate() {
     const template = templates.find((t) => t.id === templateId)
@@ -110,24 +148,11 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
     setStatus(error ? 'Kaydedilemedi, tekrar dene.' : 'Kaydedildi.')
   }
 
-  const [optionsDraft, setOptionsDraft] = useState<Record<string, string>>({})
-
   function updateFieldLabel(key: string, label: string) {
     setFields((current) => current.map((f) => (f.key === key ? { ...f, label } : f)))
   }
 
-  function optionsValue(field: TemplateField) {
-    return optionsDraft[field.key] ?? (field.options ?? []).join(', ')
-  }
-
-  function updateOptionsDraft(key: string, text: string) {
-    setOptionsDraft((current) => ({ ...current, [key]: text }))
-  }
-
-  function commitOptions(key: string) {
-    const text = optionsDraft[key]
-    if (text === undefined) return
-    const options = text.split(',').map((o) => o.trim()).filter(Boolean)
+  function updateFieldOptions(key: string, options: string[]) {
     setFields((current) => current.map((f) => (f.key === key ? { ...f, options } : f)))
   }
 
@@ -147,15 +172,13 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
       key,
       label: newLabel.trim(),
       type: newType,
-      ...(newType === 'select'
-        ? { options: newOptions.split(',').map((o) => o.trim()).filter(Boolean) }
-        : {}),
+      ...(newType === 'select' ? { options: newOptions } : {}),
     }
 
     setFields((current) => [...current, field])
     setNewLabel('')
     setNewType('text')
-    setNewOptions('')
+    setNewOptions([])
   }
 
   const motif = sectorMotif(widget.config.templateName)
@@ -202,13 +225,9 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
                   </button>
                 </div>
                 {field.type === 'select' && (
-                  <input
-                    className="field-options-input"
-                    placeholder="Seçenekler (virgülle ayır)"
-                    value={optionsValue(field)}
-                    onFocus={(e) => e.target.select()}
-                    onChange={(e) => updateOptionsDraft(field.key, e.target.value)}
-                    onBlur={() => commitOptions(field.key)}
+                  <OptionsChipEditor
+                    options={field.options ?? []}
+                    onChange={(next) => updateFieldOptions(field.key, next)}
                   />
                 )}
               </li>
@@ -227,13 +246,7 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
             <option value="textarea">Uzun metin</option>
             <option value="select">Seçenekli</option>
           </select>
-          {newType === 'select' && (
-            <input
-              placeholder="Seçenekler (virgülle ayır)"
-              value={newOptions}
-              onChange={(e) => setNewOptions(e.target.value)}
-            />
-          )}
+          {newType === 'select' && <OptionsChipEditor options={newOptions} onChange={setNewOptions} />}
           <button type="button" onClick={addField} disabled={!newLabel.trim()}>
             Alan ekle
           </button>
