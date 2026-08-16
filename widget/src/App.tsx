@@ -50,6 +50,17 @@ function formatSlot(iso: string) {
   return new Date(iso).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+const PLACEHOLDER_BY_KEY: Record<string, string> = {
+  name: 'Adınız Soyadınız',
+  contact: 'E-posta veya telefon numaranız',
+  message: 'Mesajınızı buraya yazın',
+}
+
+function placeholderFor(field: TemplateField) {
+  if (PLACEHOLDER_BY_KEY[field.key]) return PLACEHOLDER_BY_KEY[field.key]
+  return field.type === 'textarea' ? 'Detayları buraya yazabilirsiniz' : `${field.label} yazın`
+}
+
 function App() {
   const widgetId = getWidgetId()
   const [widget, setWidget] = useState<Widget | null>(null)
@@ -262,17 +273,32 @@ function App() {
 
           <label>
             Ad Soyad
-            <input value={apptName} onChange={(e) => setApptName(e.target.value)} required />
+            <input
+              value={apptName}
+              onChange={(e) => setApptName(e.target.value)}
+              placeholder="Adınız Soyadınız"
+              required
+            />
           </label>
 
           <label>
             E-posta / Telefon
-            <input value={apptContact} onChange={(e) => setApptContact(e.target.value)} required />
+            <input
+              value={apptContact}
+              onChange={(e) => setApptContact(e.target.value)}
+              placeholder="E-posta veya telefon numaranız"
+              required
+            />
           </label>
 
           <label>
             Not (opsiyonel)
-            <textarea value={apptNote} onChange={(e) => setApptNote(e.target.value)} rows={3} />
+            <textarea
+              value={apptNote}
+              onChange={(e) => setApptNote(e.target.value)}
+              placeholder="Eklemek istediğiniz bir not var mı?"
+              rows={3}
+            />
           </label>
 
           {submitError && <p className="widget-error">{submitError}</p>}
@@ -307,6 +333,7 @@ function App() {
               <textarea
                 value={values[field.key] ?? ''}
                 onChange={(e) => setFieldValue(field.key, e.target.value)}
+                placeholder={placeholderFor(field)}
                 rows={4}
                 required={field.required}
               />
@@ -329,6 +356,7 @@ function App() {
               <input
                 value={values[field.key] ?? ''}
                 onChange={(e) => setFieldValue(field.key, e.target.value)}
+                placeholder={placeholderFor(field)}
                 required={field.required}
               />
             )}

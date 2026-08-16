@@ -110,8 +110,25 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
     setStatus(error ? 'Kaydedilemedi, tekrar dene.' : 'Kaydedildi.')
   }
 
+  const [optionsDraft, setOptionsDraft] = useState<Record<string, string>>({})
+
   function updateFieldLabel(key: string, label: string) {
     setFields((current) => current.map((f) => (f.key === key ? { ...f, label } : f)))
+  }
+
+  function optionsValue(field: TemplateField) {
+    return optionsDraft[field.key] ?? (field.options ?? []).join(', ')
+  }
+
+  function updateOptionsDraft(key: string, text: string) {
+    setOptionsDraft((current) => ({ ...current, [key]: text }))
+  }
+
+  function commitOptions(key: string) {
+    const text = optionsDraft[key]
+    if (text === undefined) return
+    const options = text.split(',').map((o) => o.trim()).filter(Boolean)
+    setFields((current) => current.map((f) => (f.key === key ? { ...f, options } : f)))
   }
 
   function removeField(key: string) {
@@ -172,15 +189,28 @@ function WidgetEditor({ widget, templates, panelTint }: { widget: Widget; templa
           <ul className="field-editor-list">
             {fields.map((field) => (
               <li key={field.key}>
-                <input
-                  className="field-label-input"
-                  value={field.label}
-                  onChange={(e) => updateFieldLabel(field.key, e.target.value)}
-                />
-                <span className="field-type-badge">{FIELD_TYPE_LABELS[field.type]}</span>
-                <button type="button" onClick={() => removeField(field.key)}>
-                  Sil
-                </button>
+                <div className="field-editor-row">
+                  <input
+                    className="field-label-input"
+                    value={field.label}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => updateFieldLabel(field.key, e.target.value)}
+                  />
+                  <span className="field-type-badge">{FIELD_TYPE_LABELS[field.type]}</span>
+                  <button type="button" onClick={() => removeField(field.key)}>
+                    Sil
+                  </button>
+                </div>
+                {field.type === 'select' && (
+                  <input
+                    className="field-options-input"
+                    placeholder="Seçenekler (virgülle ayır)"
+                    value={optionsValue(field)}
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => updateOptionsDraft(field.key, e.target.value)}
+                    onBlur={() => commitOptions(field.key)}
+                  />
+                )}
               </li>
             ))}
           </ul>
