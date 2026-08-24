@@ -1,6 +1,6 @@
 # Lead Skorlama Modeli — Değerlendirme Raporu
 
-Oluşturulma: 2026-08-23T03:47:13
+Oluşturulma: 2026-08-24T03:52:07
 
 ## Ne yapıyor
 
