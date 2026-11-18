@@ -1,6 +1,6 @@
 # Lead Skorlama Modeli — Değerlendirme Raporu
 
-Oluşturulma: 2026-11-17T11:27:35
+Oluşturulma: 2026-11-18T11:03:50
 
 ## Ne yapıyor
 
@@ -9,7 +9,7 @@ sınıflandırma modeli. Etiket: lead'e bağlı en az bir `appointments` satır�
 `status = 'confirmed'` olması ([supabase/migrations/20260813150000_link_appointment_to_lead.sql](../supabase/migrations/20260813150000_link_appointment_to_lead.sql)
 sayesinde `lead_id` artık güvenilir).
 
-Eğitim verisi kaynağı: sentetik veri (gercek veri yetersiz: n=19, pozitif=4; esikler: n>=50, pozitif>=10; sentetik n=800, pozitif=156) (taban dönüşüm oranı: %19.5).
+Eğitim verisi kaynağı: sentetik veri (gercek veri yetersiz: n=19, pozitif=4; esikler: n>=50, pozitif>=10; sentetik n=800, pozitif=159) (taban dönüşüm oranı: %19.9).
 
 ## Kullanılan özellikler
 
@@ -38,20 +38,20 @@ pipeline içinde. %75/%25 stratified train/test bölünmesi, `random_state=42`.
 ```
               precision    recall  f1-score   support
 
-   dönüşmedi       0.88      0.68      0.76       161
-     dönüştü       0.32      0.62      0.42        39
+   dönüşmedi       0.88      0.71      0.78       160
+     dönüştü       0.35      0.62      0.45        40
 
-    accuracy                           0.67       200
-   macro avg       0.60      0.65      0.59       200
-weighted avg       0.77      0.67      0.70       200
+    accuracy                           0.69       200
+   macro avg       0.62      0.67      0.62       200
+weighted avg       0.78      0.69      0.72       200
 
 ```
 
 Karışıklık matrisi (satır=gerçek, sütun=tahmin; sıra: [dönüşmedi, dönüştü]):
 
 ```
-[[109  52]
- [ 15  24]]
+[[113  47]
+ [ 15  25]]
 ```
 
 Not: sınıf dengesizliği nedeniyle yalın doğruluk (accuracy) yanıltıcı olabilir — yukarıdaki
