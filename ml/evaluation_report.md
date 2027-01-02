@@ -1,6 +1,6 @@
 # Lead Skorlama Modeli — Değerlendirme Raporu
 
-Oluşturulma: 2027-01-01T10:39:07
+Oluşturulma: 2027-01-02T09:52:12
 
 ## Ne yapıyor
 
@@ -38,20 +38,20 @@ pipeline içinde. %75/%25 stratified train/test bölünmesi, `random_state=42`.
 ```
               precision    recall  f1-score   support
 
-   dönüşmedi       0.89      0.63      0.74       161
-     dönüştü       0.31      0.69      0.43        39
+   dönüşmedi       0.91      0.61      0.73       161
+     dönüştü       0.32      0.74      0.45        39
 
-    accuracy                           0.65       200
-   macro avg       0.60      0.66      0.59       200
-weighted avg       0.78      0.65      0.68       200
+    accuracy                           0.64       200
+   macro avg       0.61      0.68      0.59       200
+weighted avg       0.79      0.64      0.68       200
 
 ```
 
 Karışıklık matrisi (satır=gerçek, sütun=tahmin; sıra: [dönüşmedi, dönüştü]):
 
 ```
-[[102  59]
- [ 12  27]]
+[[99 62]
+ [10 29]]
 ```
 
 Not: sınıf dengesizliği nedeniyle yalın doğruluk (accuracy) yanıltıcı olabilir — yukarıdaki
